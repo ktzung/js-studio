@@ -1,3 +1,9 @@
+import {
+  FOUNDATIONS,
+  FOUNDATION_GROUPS,
+  PREREQUISITES,
+} from "./foundations.js";
+import { createFoundationsReader } from "./foundations-ui.js";
 import { TOPICS, LABS, API_CATALOG } from "./curriculum.js";
 import { PROJECTS } from "./projects.js";
 import { mergeProgress } from "./progress.js";
@@ -34,7 +40,12 @@ const CHALLENGES = LABS.map((l) => ({
   title: l.title,
   challenge: true,
 }));
-const TASKS = [...LABS, ...CHALLENGES, ...PROJECTS.flatMap((p) => p.steps)];
+const TASKS = [
+  ...LABS,
+  ...CHALLENGES,
+  ...PROJECTS.flatMap((p) => p.steps),
+  ...FOUNDATIONS,
+];
 const validIDs = new Set(TASKS.map((t) => t.id));
 const key = "js-studio-progress-v1";
 let progress = { version: 1, done: [], assisted: [], attempts: [] };
@@ -53,6 +64,7 @@ try {
   }
 } catch {}
 const drafts = new Map();
+let foundationsReader;
 let editor,
   preview,
   reference,
@@ -89,6 +101,7 @@ function modal(html) {
   $("#modal").showModal();
 }
 function cleanup() {
+  foundationsReader?.dispose();
   routeGeneration++;
   clearInterval(timer);
   timer = null;
@@ -104,21 +117,36 @@ function topicOptions() {
     (t) => `<option value="${t.id}">${esc(t.name)}</option>`,
   ).join("");
 }
+function foundationSidebar(active) {
+  return `<label class="sidebar-search"><span>Tìm kiến thức nền tảng</span><input id="lesson-search" placeholder="Tên chuyên đề hoặc khái niệm…" type="search"></label><div class="module-list">${FOUNDATION_GROUPS.map(
+    (group) =>
+      `<details class="module" ${FOUNDATIONS.some((l) => l.id === active && l.group === group) ? "open" : ""}><summary><span>${esc(group)}</span><small>${FOUNDATIONS.filter((l) => l.group === group).length}</small></summary>${FOUNDATIONS.filter(
+        (l) => l.group === group,
+      )
+        .map(
+          (l) =>
+            `<a class="lesson-link ${l.id === active ? "current" : ""}" href="#nen-tang/${l.id}" data-search="${esc((l.title + " " + l.summary + " " + l.sections.map((s) => s.heading).join(" ")).toLocaleLowerCase("vi"))}"><span class="lesson-check">${progress.done.includes(l.id) ? "✓" : String(l.order).padStart(2, "0")}</span>${esc(l.title)}</a>`,
+        )
+        .join("")}</details>`,
+  ).join("")}</div>`;
+}
 function sidebar(mode, active = "") {
   const list = mode === "challenges" ? CHALLENGES : LABS;
-  return `<aside class="sidebar"><div class="sidebar-label">Phòng thí nghiệm</div><nav class="study-nav" aria-label="Cách học"><a class="${mode === "hoc" ? "active" : ""}" href="#hoc">Lộ trình JavaScript</a><a class="${mode === "api" ? "active" : ""}" href="#api">Tra cứu API DOM</a><a class="${mode === "du-an" ? "active" : ""}" href="#du-an">Dự án mẫu</a><a class="${mode === "challenges" ? "active" : ""}" href="#challenges">Challenges <span>${CHALLENGES.length}</span></a></nav>${
-    ["hoc", "challenges"].includes(mode)
-      ? `<label class="sidebar-search"><span>Tìm bài học</span><input id="lesson-search" placeholder="Tên bài, API hoặc chủ đề…" type="search"></label><div class="module-list">${TOPICS.map(
-          (t) =>
-            `<details class="module" ${list.some((l) => l.id === active && l.topic === t.id) ? "open" : ""}><summary><span>${esc(t.name)}</span><small>${list.filter((l) => l.topic === t.id).length}</small></summary>${list
-              .filter((l) => l.topic === t.id)
-              .map(
-                (l) =>
-                  `<a href="#${mode}/${l.id}" class="lesson-link ${l.id === active ? "current" : ""}" data-search="${esc((l.title + " " + topicName(l.topic) + " " + l.js).toLowerCase())}"><span class="lesson-check">${progress.done.includes(l.id) ? "✓" : "·"}</span>${esc(l.title)}</a>`,
-              )
-              .join("")}</details>`,
-        ).join("")}</div>`
-      : `<div class="side-note"><strong>Từ dữ liệu đến giao diện</strong><p>Chọn nút DOM. Gắn hành vi. Thay đổi trạng thái. Quan sát lại kết quả.</p></div>`
+  return `<aside class="sidebar"><div class="sidebar-label">Phòng thí nghiệm</div><nav class="study-nav" aria-label="Cách học"><a class="${mode === "nen-tang" ? "active" : ""}" href="#nen-tang">Nền tảng JavaScript</a><a class="${mode === "hoc" ? "active" : ""}" href="#hoc">Thí nghiệm JS–DOM</a><a class="${mode === "api" ? "active" : ""}" href="#api">Tra cứu API DOM</a><a class="${mode === "du-an" ? "active" : ""}" href="#du-an">Dự án mẫu</a><a class="${mode === "challenges" ? "active" : ""}" href="#challenges">Challenges <span>${CHALLENGES.length}</span></a></nav>${
+    mode === "nen-tang"
+      ? foundationSidebar(active)
+      : ["hoc", "challenges"].includes(mode)
+        ? `<label class="sidebar-search"><span>Tìm bài học</span><input id="lesson-search" placeholder="Tên bài, API hoặc chủ đề…" type="search"></label><div class="module-list">${TOPICS.map(
+            (t) =>
+              `<details class="module" ${list.some((l) => l.id === active && l.topic === t.id) ? "open" : ""}><summary><span>${esc(t.name)}</span><small>${list.filter((l) => l.topic === t.id).length}</small></summary>${list
+                .filter((l) => l.topic === t.id)
+                .map(
+                  (l) =>
+                    `<a href="#${mode}/${l.id}" class="lesson-link ${l.id === active ? "current" : ""}" data-search="${esc((l.title + " " + topicName(l.topic) + " " + l.js).toLowerCase())}"><span class="lesson-check">${progress.done.includes(l.id) ? "✓" : "·"}</span>${esc(l.title)}</a>`,
+                )
+                .join("")}</details>`,
+          ).join("")}</div>`
+        : `<div class="side-note"><strong>Từ dữ liệu đến giao diện</strong><p>Chọn nút DOM. Gắn hành vi. Thay đổi trạng thái. Quan sát lại kết quả.</p></div>`
   }<div class="sidebar-progress"><span>${progress.done.length} hoạt động đã đạt</span><button data-action="progress">Quản lý tiến độ</button></div></aside>`;
 }
 function shell(mode, content, active = "") {
@@ -143,7 +171,10 @@ function markDone(task, withHelp = false) {
   if (n) n.textContent = "✓";
 }
 function theory(task) {
-  return `<details class="theory"><summary>Lý thuyết & cách nghĩ <span>CSE122 · ${esc(task.chapter)}</span></summary><div class="theory-grid">${task.theory.map((p) => `<section><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></section>`).join("")}<section><h3>Dự đoán trước khi chạy</h3><p>${esc(task.predict)}</p></section><section><h3>Thử thêm một bước</h3><p>${esc(task.extension)}</p></section></div><a href="${esc(task.source)}" target="_blank" rel="noopener">Đọc API gốc trên MDN</a></details>`;
+  const prerequisites = (PREREQUISITES[task.topic] || [])
+    .map((id) => FOUNDATIONS.find((l) => l.id === id))
+    .filter(Boolean);
+  return `<div class="knowledge-prerequisites"><b>Kiến thức nền tảng</b>${prerequisites.map((l) => `<a href="#nen-tang/${l.id}">${esc(l.title)}</a>`).join("")}</div><details class="theory"><summary>Lý thuyết & cách nghĩ <span>CSE122 · ${esc(task.chapter)}</span></summary><div class="theory-grid">${task.theory.map((p) => `<section><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></section>`).join("")}<section><h3>Dự đoán trước khi chạy</h3><p>${esc(task.predict)}</p></section><section><h3>Thử thêm một bước</h3><p>${esc(task.extension)}</p></section></div><a href="${esc(task.source)}" target="_blank" rel="noopener">Đọc API gốc trên MDN</a></details>`;
 }
 function workbench(task, challenge) {
   return `<div class="lab-brief"><div><span class="eyebrow">${esc(topicName(task.topic))} · ${levelText(task.level)}${challenge ? " · SỬA MÃ" : ""}</span><h1>${esc(task.title)}</h1><p>${esc(task.summary)}</p></div><div class="task-tools"><button class="quiet" data-action="hint">Gợi ý</button><button class="quiet" data-action="solution">${challenge ? "Xem lời giải" : "Khôi phục ví dụ"}</button></div></div>${theory(task)}<div class="experiment"><div class="experiment-heading"><span class="experiment-step">${challenge ? "Mục tiêu sửa mã" : "Hãy trải nghiệm"}</span><p>${esc(task.steps[0])}</p><details><summary>Các bước thử</summary><ol>${task.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></details></div><div class="lab-toolbar"><div class="button-group"><button class="btn" data-action="run">Chạy mã <kbd>⌘ / Ctrl ↵</kbd></button><button class="btn secondary" data-action="check">Kiểm tra hành vi</button><button class="quiet" data-action="stop">Dừng</button></div><div class="toolbar-options"><label><input id="compare-toggle" type="checkbox" ${challenge ? "checked" : ""}> Giao diện mẫu</label><span id="run-status" role="status">Sẵn sàng chạy</span></div></div><div class="mobile-switch" role="tablist" aria-label="Vùng làm việc"><button role="tab" aria-selected="true" data-action="mobile-pane" data-pane="code">Mã nguồn</button><button role="tab" aria-selected="false" data-action="mobile-pane" data-pane="preview">Kết quả & DOM</button></div><div class="workbench" data-mobile="code"><section class="editor-panel" aria-label="Trình soạn thảo"><div class="file-toolbar"><div class="file-tabs" role="tablist" aria-label="Tệp mã nguồn">${["js", "html", "css"].map((f, i) => `<button role="tab" aria-selected="${i === 0}" data-action="file" data-file="${f}">${f === "js" ? "script.js" : f === "html" ? "index.html" : "style.css"}</button>`).join("")}</div><button class="format-button" data-action="format" title="Định dạng tệp đang mở">Định dạng</button></div><div id="editor"></div><div class="editor-status"><span id="editor-status">JavaScript · Tab: 2</span><span>Chạy lại để áp dụng thay đổi</span></div></section><section class="output-panel" aria-label="Kết quả và công cụ DOM"><div class="preview-grid ${challenge ? "compare" : ""}"><div class="preview-box"><div class="preview-label"><b>Kết quả của bạn</b><span>Thao tác trực tiếp</span></div><div id="preview"></div></div><div class="preview-box reference-box" ${challenge ? "" : "hidden"}><div class="preview-label"><b>Giao diện mẫu</b><span>Thử cùng thao tác</span></div><div id="reference"></div></div></div><div class="inspector"><div class="inspector-tabs" role="tablist" aria-label="Công cụ quan sát"><button role="tab" aria-selected="true" data-action="inspect-tab" data-tab="dom">Cây DOM <span id="dom-count">0</span></button><button role="tab" aria-selected="false" data-action="inspect-tab" data-tab="console">Console <span id="console-count">0</span></button><button role="tab" aria-selected="false" data-action="inspect-tab" data-tab="events">Sự kiện <span id="event-count">0</span></button></div><div id="inspector-content" role="tabpanel" tabindex="0"></div></div></section></div><div id="feedback" role="status"></div><div class="lab-bottom"><p id="lab-completion">${progress.done.includes(task.id) ? "✓ Đã đạt bài này" + (progress.assisted.includes(task.id) ? " · có tham khảo" : "") : challenge ? "Sửa mã lỗi để vượt qua mọi kiểm tra tương tác." : "Quan sát DOM khi thao tác. Kiểm tra hành vi để ghi nhận hoàn thành."}</p><button class="quiet" data-action="next-lab">${game?.mode === "rescue" ? "Nhiệm vụ tiếp theo" : "Bài tiếp theo"}</button></div></div>`;
@@ -646,12 +677,20 @@ function download(name, value) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 function route() {
+  if (location.hash === "#main") {
+    $("#main")?.focus();
+    return;
+  }
   window.scrollTo({ top: 0 });
   if (game) {
     toast("Lượt chơi đã kết thúc trước khi chuyển trang.");
     game = null;
   }
-  const [mode = "hoc", id, step] = location.hash.slice(1).split("/");
+  const [mode = "", id, step] = location.hash.slice(1).split("/");
+  if (!mode || mode === "nen-tang") {
+    id ? foundationsReader.showLesson(id) : foundationsReader.renderLibrary();
+    return;
+  }
   if (mode === "kiem-tra") {
     showTestHome();
     return;
@@ -713,6 +752,7 @@ document.addEventListener("click", async (e) => {
   }
   const b = e.target.closest("[data-action]");
   if (!b) return;
+  if (foundationsReader.handleClick(b)) return;
   const a = b.dataset.action;
   if (a === "close") $("#modal").close();
   else if (a === "focus") {
@@ -844,14 +884,15 @@ document.addEventListener("click", async (e) => {
     toast("Đã xóa tiến độ trên thiết bị này.");
   } else if (a === "help")
     modal(
-      "<h2>Học bằng cách tác động lên DOM</h2><ol><li>Đọc mục tiêu, mở phần lý thuyết và dự đoán trước khi chạy.</li><li>Sửa JS, HTML hoặc CSS trong cùng cửa sổ mã. Bấm Chạy mã hoặc Ctrl/⌘+Enter.</li><li>Bấm, nhập liệu và gửi biểu mẫu trong Kết quả của bạn. Quan sát Cây DOM, Console và Sự kiện.</li><li>Bật Giao diện mẫu để thao tác song song. Mẫu chạy độc lập để bạn so sánh cùng hành vi.</li><li>Bấm Kiểm tra hành vi. Hệ thống chạy thao tác thử trên DOM mới và giải thích mục tiêu chưa đạt.</li></ol><p>Chạy lại đặt lại DOM và bộ nhớ mô phỏng. studioStorage và studioFetch là tiện ích mô phỏng của Studio; localStorage và fetch là API thật được học trong lý thuyết. Khung thực hành không gọi dịch vụ ngoài.</p>",
+      '<h2>Đọc hiểu JavaScript, vận dụng vào DOM</h2><p>Bắt đầu ở <a href="#nen-tang" data-action="close">Nền tảng JavaScript</a>: chọn một trong 28 chuyên đề, đọc giải thích, dự đoán kết quả rồi sửa và chạy ví dụ. Mở bài tự làm và kiểm tra kết quả. Trả lời đúng ba câu tự kiểm tra để lưu tiến độ chuyên đề; sau đó theo liên kết Vận dụng trong Studio.</p><ol><li>Trong thí nghiệm DOM, đọc mục tiêu và kiến thức tiên quyết.</li><li>Sửa JS, HTML hoặc CSS trong cùng cửa sổ mã. Bấm Chạy mã hoặc Ctrl/⌘+Enter.</li><li>Bấm, nhập liệu và gửi biểu mẫu trong Kết quả của bạn. Quan sát Cây DOM, Console và Sự kiện.</li><li>Bật Giao diện mẫu để thao tác song song. Mẫu chạy độc lập để bạn so sánh cùng hành vi.</li><li>Bấm Kiểm tra hành vi. Hệ thống chạy thao tác thử trên DOM mới và giải thích mục tiêu chưa đạt.</li></ol><p>Chạy lại đặt lại DOM và bộ nhớ mô phỏng. studioStorage và studioFetch là tiện ích mô phỏng của Studio; localStorage và fetch là API thật được học trong lý thuyết. Khung thực hành không gọi dịch vụ ngoài.</p>',
     );
   else if (a === "sources")
     modal(
-      '<h2>Nguồn học liệu & phạm vi</h2><p>Nội dung được biên soạn theo cấu trúc CSE122 trong tài liệu tái cấu trúc giáo trình do giảng viên cung cấp: Chương 5 nền tảng JavaScript; Chương 6 DOM, sự kiện, form, trạng thái và lưu trữ; Chương 7–8 bất đồng bộ và API.</p><p>Đây là học liệu Studio bổ trợ, không phải bản xuất bản đầy đủ của giáo trình. Mỗi bài có liên kết API gốc để đối chiếu.</p><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model" target="_blank" rel="noopener">MDN · Document Object Model</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling" target="_blank" rel="noopener">MDN · Event bubbling</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide" target="_blank" rel="noopener">MDN · JavaScript Guide</a></li></ul><p>Trò chơi lấy cảm hứng từ các hình thức thi kiến thức; luật đã điều chỉnh cho lớp học. Kết quả luyện tập không thay thế điểm học phần. Trình soạn thảo dùng CodeMirror và Prettier với thông báo giấy phép kèm mã nguồn.</p>',
+      '<h2>Nguồn học liệu & phạm vi</h2><p>Tuyến nền tảng gồm 28 chuyên đề được biên soạn mới, đối chiếu phạm vi 30 Days of JavaScript (Asabeneh Yetayeh), liên kết với thí nghiệm DOM. Nội dung được biên soạn theo cấu trúc CSE122 trong tài liệu tái cấu trúc giáo trình do giảng viên cung cấp: Chương 5 nền tảng JavaScript; Chương 6 DOM, sự kiện, form, trạng thái và lưu trữ; Chương 7–8 bất đồng bộ và API.</p><p>Đây là học liệu Studio bổ trợ, không phải bản xuất bản đầy đủ của giáo trình. Mỗi bài có liên kết API gốc để đối chiếu.</p><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model" target="_blank" rel="noopener">MDN · Document Object Model</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling" target="_blank" rel="noopener">MDN · Event bubbling</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide" target="_blank" rel="noopener">MDN · JavaScript Guide</a></li></ul><p>Trò chơi lấy cảm hứng từ các hình thức thi kiến thức; luật đã điều chỉnh cho lớp học. Kết quả luyện tập không thay thế điểm học phần. Trình soạn thảo dùng CodeMirror và Prettier với thông báo giấy phép kèm mã nguồn.</p>',
     );
 });
 document.addEventListener("input", (e) => {
+  foundationsReader.handleInput(e.target.id);
   if (e.target.id === "lesson-search") {
     const text = e.target.value.toLocaleLowerCase("vi");
     $$(".lesson-link").forEach(
@@ -873,6 +914,7 @@ document.addEventListener("input", (e) => {
   if (["api-search", "api-group"].includes(e.target.id)) filterAPI();
 });
 document.addEventListener("change", async (e) => {
+  foundationsReader.handleChange(e.target);
   if (["challenge-topic", "challenge-level"].includes(e.target.id))
     filterChallenges();
   if (e.target.id === "api-group") filterAPI();
@@ -906,6 +948,17 @@ window.addEventListener("beforeunload", (e) => {
     e.preventDefault();
     e.returnValue = "";
   }
+});
+foundationsReader = createFoundationsReader({
+  shell,
+  esc,
+  labs: LABS,
+  getDone: () => progress.done,
+  onComplete: (lesson, help) => markDone(lesson, help),
+  toast,
+  onDirty: (value) => {
+    dirty = value;
+  },
 });
 save();
 route();

@@ -2,6 +2,10 @@
 
 ## Mạch kiến thức
 
+Tuyến **Nền tảng JavaScript** có 28 chuyên đề tiếng Việt theo thứ tự: khởi đầu (1–6), luồng điều khiển và hàm (7–11), dữ liệu và hàm (12–16), làm chủ JavaScript (17–25), kết nối DOM (26–28). Dùng mục tìm kiếm hoặc lọc nhóm khi cần ôn một khái niệm. Trong thí nghiệm, các liên kết kiến thức tiên quyết dẫn về đúng chuyên đề.
+
+Mỗi chuyên đề có ba phần giải thích, hai ví dụ, lỗi thường gặp, một bài tự làm và ba câu tự kiểm tra. Chỉ vượt cả ba câu mới ghi nhận hoàn thành; đọc lời giải rồi thử lại câu sai hỗ trợ ôn tập. Bài tự làm chấm các dòng đầu ra thực tế, chưa đánh giá mọi cách giải hay mọi đầu vào có thể có; nên yêu cầu sinh viên giải thích và thử thêm tình huống biên. Ví dụ ES modules nhiều tệp được ghi rõ là chỉ đọc trong Studio, cùng hướng dẫn chạy ở môi trường module.
+
 | Định hướng CSE122 | Hoạt động trong Studio | Sản phẩm quan sát |
 |---|---|---|
 | 5.1–5.4: dữ liệu, hàm, mảng | Biến, chuyển kiểu, điều kiện, filter | Lời chào, giá tiền, nút mua, danh sách |
@@ -13,7 +17,16 @@
 | 6.6–6.8: trạng thái, lưu trữ, gỡ lỗi | render từ state, filter/sort, JSON, storage mô phỏng, tab ARIA | Trạng thái và DOM nhất quán |
 | 7–8: bất đồng bộ và API | timer, Promise/microtask, async/await, response.ok | Loading/success/error trên giao diện |
 
-Không thay thế toàn bộ nội dung các chương bằng bộ ví dụ. Dùng phần lý thuyết trong giáo trình để mở rộng khái niệm, miền áp dụng và các trường hợp biên.
+Các chuyên đề nền tảng đối chiếu phạm vi ngày 1–23 của [30 Days of JavaScript](https://github.com/Asabeneh/30-Days-Of-JavaScript) và liên kết tài liệu MDN. Dùng giáo trình để mở rộng miền áp dụng và trường hợp biên; các dự án của Studio gắn với bối cảnh Nhà sách Sao Mai.
+
+## Một chu trình học nền tảng
+
+1. Đọc mục tiêu và ba phần giải thích; ghi lại điểm còn chưa rõ.
+2. Đọc mã, dự đoán rồi mở kết quả dự kiến. Chọn Sửa và chạy ví dụ để quan sát Console thật.
+3. Đổi đầu vào theo gợi ý, giải thích vì sao kết quả thay đổi.
+4. Mở bài tự làm, sửa mã khởi đầu và Kiểm tra kết quả; chỉ mở lời giải sau khi đã thử.
+5. Trả lời ba câu tự kiểm tra. Nếu sai, đọc giải thích rồi thử lại.
+6. Theo liên kết Vận dụng trong Studio để quan sát cùng kiến thức trên DOM.
 
 ## Một chu trình thực hành
 

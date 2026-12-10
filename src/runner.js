@@ -1,9 +1,10 @@
+import { formatConsoleValue } from "./console-format.js";
 import { instrument } from "./instrument.js";
 import { cleanMessage } from "./messages.js";
 export const BASE_CSS = `*{box-sizing:border-box}body{margin:0;padding:24px;font:16px/1.6 'Be Vietnam Pro',system-ui,sans-serif;color:#243449;background:#f8fafc}h1,h2,h3,p{margin:0 0 14px}h1,h2{font-size:24px}button,input,select,textarea{font:inherit}button{cursor:pointer;background:#f4c454;color:#29313c;border:1px solid #bd8a1c;border-radius:8px;padding:9px 15px;margin:4px}button:disabled{opacity:.5;cursor:default}input,select,textarea{border:1px solid #adbccf;border-radius:7px;padding:9px;margin:4px;max-width:100%}label{display:block;margin:8px 0}ul,ol{padding-left:25px}li{margin:8px 0}.card,.panel{background:white;border:1px solid #d4dfeb;border-radius:12px;padding:18px;margin:10px 0}.active,.selected{background:#fff0be;border-color:#ae7c14}.done{text-decoration:line-through;color:#657083}.error{color:#a52c35}.success{color:#126045}.hidden,[hidden]{display:none!important}output{display:inline-block;font-weight:700;padding:8px}a{color:#1d5791}:focus-visible{outline:3px solid #3376b7;outline-offset:2px}`;
 
 // Serialized into an opaque-origin iframe. It holds no parent privileges or credentials.
-function bootstrap(config) {
+function bootstrap(config, stringify) {
   const { token, tests } = config;
   const send = (type, data) =>
     parent.postMessage({ studio: true, token, type, data }, "*");
@@ -47,17 +48,6 @@ function bootstrap(config) {
       if (options.signal?.aborted) abort();
       else options.signal?.addEventListener("abort", abort, { once: true });
     });
-  const stringify = (v) => {
-    try {
-      if (v instanceof Element)
-        return "<" + v.tagName.toLowerCase() + (v.id ? "#" + v.id : "") + ">";
-      if (typeof v === "string") return v;
-      if (v === undefined) return "undefined";
-      return JSON.stringify(v) ?? String(v);
-    } catch {
-      return String(v);
-    }
-  };
   for (const level of ["log", "info", "warn", "error", "table"])
     console[level] = (...args) => {
       const text = args.map(stringify).join(" ").slice(0, 2500);
@@ -254,6 +244,9 @@ function bootstrap(config) {
         for (const text of test.logs || [])
           if (!logs.some((l) => l.includes(text)))
             throw new Error("Console chưa có “" + text + "”");
+        for (const text of test.exactLogs || [])
+          if (!logs.includes(text))
+            throw new Error("Console chưa có dòng chính xác “" + text + "”");
       } catch (e) {
         error = e.message;
       }
@@ -301,6 +294,8 @@ export function makeDocument(files, { token, guard, tests = [] }) {
     bootstrap.toString() +
     ")(" +
     safeJSON({ token, guard, tests }) +
+    "," +
+    formatConsoleValue.toString() +
     ');</script><script nonce="' +
     nonce +
     '">' +

@@ -2,7 +2,7 @@ import { basicSetup } from "codemirror";
 import { EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { indentWithTab } from "@codemirror/commands";
-import { javascript } from "@codemirror/lang-javascript";
+import { javascript, javascriptLanguage } from "@codemirror/lang-javascript";
 import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
 import {
@@ -10,7 +10,37 @@ import {
   HighlightStyle,
   indentUnit,
 } from "@codemirror/language";
-import { tags } from "@lezer/highlight";
+import { tags, highlightTree, tagHighlighter } from "@lezer/highlight";
+const staticHighlighter = tagHighlighter([
+  { tag: [tags.keyword, tags.modifier], class: "js-keyword" },
+  { tag: [tags.string, tags.attributeValue], class: "js-string" },
+  { tag: [tags.number, tags.bool], class: "js-number" },
+  {
+    tag: [tags.function(tags.variableName), tags.function(tags.propertyName)],
+    class: "js-function",
+  },
+  { tag: [tags.className, tags.tagName], class: "js-type" },
+  { tag: tags.comment, class: "js-comment" },
+]);
+export function highlightCode(target, source) {
+  target.replaceChildren();
+  let position = 0;
+  highlightTree(
+    javascriptLanguage.parser.parse(source),
+    staticHighlighter,
+    (from, to, classes) => {
+      if (from > position)
+        target.append(document.createTextNode(source.slice(position, from)));
+      const span = document.createElement("span");
+      span.className = classes;
+      span.textContent = source.slice(from, to);
+      target.append(span);
+      position = to;
+    },
+  );
+  if (position < source.length)
+    target.append(document.createTextNode(source.slice(position)));
+}
 const style = HighlightStyle.define([
   { tag: [tags.keyword, tags.modifier], color: "#c6a7f5" },
   { tag: [tags.string, tags.attributeValue], color: "#a8d999" },
