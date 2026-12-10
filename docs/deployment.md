@@ -14,6 +14,8 @@ Run `npm test` and `npm run build`; serve the repository locally and verify `/do
 
 The build recreates `docs/`; edit assets in `web/` or `src/`. This deployment guide is copied from `web/deployment.md`. No environment variables or custom domain are configured.
 
+The generated HTML gives the app bundle and styles a version derived from their content. A changed asset therefore receives a new URL instead of reusing a previously cached version.
+
 ## Rollback
 
 Revert the affected commit, rebuild, verify, commit the generated output and push. Avoid rewriting shared history. Progress is local to the browser and is not part of deployment data.

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { build } from "esbuild";
 const root = path.resolve(import.meta.dirname, ".."),
   output = path.join(root, "docs");
@@ -22,6 +23,22 @@ await build({
   outfile: path.join(output, "app.js"),
   legalComments: "eof",
 });
+// A changed bundle gets a new URL so Pages/browser caches cannot keep old code.
+let indexHTML = fs.readFileSync(path.join(output, "index.html"), "utf8");
+for (const asset of ["app.js", "styles.css", "foundations.css"]) {
+  const version = createHash("sha256")
+    .update(fs.readFileSync(path.join(output, asset)))
+    .digest("hex")
+    .slice(0, 12);
+  indexHTML = indexHTML.replace(
+    new RegExp(
+      `(src|href)="${asset.replaceAll(".", "\\.")}(?:\\?[^\"]*)?"`,
+      "g",
+    ),
+    `$1="${asset}?v=${version}"`,
+  );
+}
+fs.writeFileSync(path.join(output, "index.html"), indexHTML);
 await build({
   entryPoints: [path.join(root, "src/formatter.js")],
   bundle: true,
