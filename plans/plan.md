@@ -1,6 +1,6 @@
 # JS Studio · kế hoạch triển khai
 
-Trạng thái: hoàn thiện nội dung, giao diện và kiểm chứng; đang công khai GitHub Pages. Tham khảo cấu trúc CSE122 chương 5–8 trong `2026_FeTextbook/tai-cau-truc-giaotrinh.md`; tài liệu này là định hướng biên soạn, không phải bản giáo trình đã hoàn thiện.
+Trạng thái: hoàn tất; đã công khai và xác minh tại [JS Studio](https://ktzung.github.io/js-studio/). Tham khảo cấu trúc CSE122 chương 5–8 trong `2026_FeTextbook/tai-cau-truc-giaotrinh.md`; tài liệu này là định hướng biên soạn, không phải bản giáo trình đã hoàn thiện.
 
 ## Sản phẩm và tiêu chí
 
@@ -22,4 +22,4 @@ Phòng thí nghiệm sáng, nền xám lạnh, mực xanh than, điểm nhấn v
 - [x] Biên soạn 36 thí nghiệm, 36 challenges, 3 dự án/12 bước, 240 câu hỏi và 59 API tham khảo.
 - [x] Viết trình chạy sandbox, kiểm tra tương tác, editor và giao diện.
 - [x] Kiểm thử chức năng, đáp án, mã lỗi, bố cục, import/export và rà soát code. 9 kiểm tra Node đạt; 48/48 bài qua kiểm chứng DOM thực. Olympia và cứu hộ đã chơi đủ 30; Triệu phú đã kiểm tra thang điểm và trợ giúp.
-- [ ] Đóng gói, công khai theo cách tương tự CSS Studio và xác minh liên kết.
+- [x] Đóng gói, công khai theo cách tương tự CSS Studio và xác minh liên kết. GitHub Pages phục vụ từ `main` → `/docs`; trang và 6 tài nguyên trả HTTP 200, khớp bản dựng đã kiểm thử.
