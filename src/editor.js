@@ -1,0 +1,141 @@
+import { basicSetup } from "codemirror";
+import { EditorState } from "@codemirror/state";
+import { EditorView, keymap } from "@codemirror/view";
+import { indentWithTab } from "@codemirror/commands";
+import { javascript } from "@codemirror/lang-javascript";
+import { html } from "@codemirror/lang-html";
+import { css } from "@codemirror/lang-css";
+import {
+  syntaxHighlighting,
+  HighlightStyle,
+  indentUnit,
+} from "@codemirror/language";
+import { tags } from "@lezer/highlight";
+const style = HighlightStyle.define([
+  { tag: [tags.keyword, tags.modifier], color: "#c6a7f5" },
+  { tag: [tags.string, tags.attributeValue], color: "#a8d999" },
+  { tag: [tags.number, tags.bool], color: "#eead78" },
+  {
+    tag: [tags.function(tags.variableName), tags.function(tags.propertyName)],
+    color: "#f2d282",
+  },
+  { tag: [tags.tagName, tags.className], color: "#85c7e8" },
+  { tag: tags.comment, color: "#8195a7" },
+  { tag: tags.attributeName, color: "#b8d8f0" },
+  { tag: tags.operator, color: "#89d0d0" },
+]);
+const theme = EditorView.theme(
+  {
+    "&": {
+      height: "100%",
+      background: "#182633",
+      color: "#e4edf6",
+      fontSize: "14px",
+    },
+    ".cm-content": {
+      fontFamily: "var(--mono)",
+      padding: "16px 0",
+      minHeight: "100%",
+    },
+    ".cm-scroller": {
+      fontFamily: "var(--mono)",
+      lineHeight: "1.75",
+      overflow: "auto",
+    },
+    ".cm-gutters": {
+      background: "#15212c",
+      color: "#8195a7",
+      borderRight: "1px solid #2b3d4c",
+    },
+    ".cm-activeLine,.cm-activeLineGutter": { background: "#233747" },
+    ".cm-cursor": { borderLeftColor: "#ffd166" },
+    "&.cm-focused .cm-selectionBackground, ::selection": {
+      background: "#3c5369",
+    },
+    ".cm-line": { padding: "0 15px" },
+    ".cm-tooltip": {
+      background: "#223747",
+      color: "#e4edf6",
+      border: "1px solid #53677c",
+    },
+  },
+  { dark: true },
+);
+export function createEditor(
+  host,
+  files,
+  onChange,
+  onRun,
+  { readOnly = false } = {},
+) {
+  let language = "js",
+    states = {},
+    view,
+    sync = false;
+  const lang = { js: javascript(), html: html(), css: css() };
+  const create = (type, text) =>
+    EditorState.create({
+      doc: text,
+      extensions: [
+        EditorState.readOnly.of(readOnly),
+        EditorView.editable.of(!readOnly),
+        basicSetup,
+        lang[type],
+        theme,
+        syntaxHighlighting(style),
+        indentUnit.of("  "),
+        EditorView.lineWrapping,
+        EditorView.contentAttributes.of({
+          "aria-label": "Mã " + type.toUpperCase(),
+          spellcheck: "false",
+        }),
+        keymap.of([
+          indentWithTab,
+          {
+            key: "Mod-Enter",
+            run: () => {
+              onRun();
+              return true;
+            },
+          },
+        ]),
+        EditorView.updateListener.of((u) => {
+          states[type] = u.state;
+          if (u.docChanged && !sync) onChange(type, u.state.doc.toString());
+        }),
+        EditorState.transactionFilter.of((tr) =>
+          tr.newDoc.length > 60000 ? [] : tr,
+        ),
+      ],
+    });
+  for (const type of Object.keys(lang))
+    states[type] = create(type, files[type] || "");
+  view = new EditorView({ state: states.js, parent: host });
+  return {
+    get: () =>
+      Object.fromEntries(
+        Object.keys(states).map((k) => [k, states[k].doc.toString()]),
+      ),
+    select(type) {
+      states[language] = view.state;
+      language = type;
+      view.setState(states[type]);
+      view.focus();
+    },
+    set(type, text) {
+      states[type] = create(type, text);
+      if (language === type) {
+        sync = true;
+        view.setState(states[type]);
+        sync = false;
+      }
+      onChange(type, text);
+    },
+    get language() {
+      return language;
+    },
+    destroy() {
+      view.destroy();
+    },
+  };
+}

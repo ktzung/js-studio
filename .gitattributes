@@ -1,0 +1,2 @@
+# Bundled Prettier contains intentional whitespace in string literals.
+docs/formatter.js -whitespace

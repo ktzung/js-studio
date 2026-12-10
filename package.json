@@ -1,0 +1,27 @@
+{
+  "name": "js-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test qa/*.test.mjs",
+    "dev": "npm run build && python3 -m http.server 5190 --bind 127.0.0.1"
+  },
+  "dependencies": {
+    "codemirror": "6.0.2",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/lang-html": "6.4.12",
+    "@codemirror/lang-css": "6.3.1",
+    "@lezer/highlight": "1.2.5",
+    "@lezer/javascript": "1.5.7",
+    "prettier": "3.10.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
