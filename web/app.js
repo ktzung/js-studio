@@ -878,6 +878,7 @@ document.addEventListener("click", async (e) => {
   else if (a === "import-progress") $("#import-file").click();
   else if (a === "clear-progress") {
     progress = { version: 1, done: [], assisted: [], attempts: [] };
+    foundationsReader.resetProgress();
     save();
     $("#modal").close();
     route();

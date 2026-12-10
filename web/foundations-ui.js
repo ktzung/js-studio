@@ -341,5 +341,6 @@ export function createFoundationsReader({
     handleInput,
     handleChange,
     dispose,
+    resetProgress: () => quizStates.clear(),
   };
 }

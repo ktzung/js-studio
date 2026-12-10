@@ -1,6 +1,6 @@
 # Bổ sung tuyến lý thuyết JavaScript
 
-Trạng thái: đã hoàn thiện nội dung và kiểm chứng; đang cập nhật GitHub Pages.
+Trạng thái: hoàn thiện; đã xác minh tuyến nền tảng trên GitHub Pages.
 
 ## Vấn đề và kết quả
 
@@ -53,6 +53,8 @@ Lý thuyết đang gắn vào từng thí nghiệm bằng hai đoạn ngắn nê
 - [x] Biên soạn 28 chuyên đề gốc, ví dụ, bài tự làm, tự kiểm tra.
 - [x] Tích hợp tuyến đọc, phòng chạy ví dụ và liên kết kiến thức với DOM.
 - [x] Kiểm chứng nội dung và chức năng, cập nhật hướng dẫn.
-- [ ] Xuất bản và xác minh bản GitHub Pages.
+- [x] Xuất bản và xác minh bản GitHub Pages.
 
 Kiểm chứng trước xuất bản: 13 kiểm tra Node đạt, 111/111 tình huống nền tảng và 48/48 bài DOM/dự án đạt. Các tuyến cũ, tiến độ cũ, định dạng mã, quiz có thử lại và màn hình 390×844 đã được thử trực tiếp; xem `QA_REPORT.md`.
+
+Tuyến nền tảng đã được xác nhận tại https://ktzung.github.io/js-studio/#nen-tang sau Pages build `72ee4e12`. Rà soát cuối bổ sung xóa bộ nhớ quiz khi xóa tiến độ; đã thử đúng trên trình duyệt cả trước và sau tải lại.
