@@ -747,6 +747,7 @@ document.addEventListener("click", async (e) => {
   const link = e.target.closest('a[href^="#"]');
   if (link && link.getAttribute("href") === location.hash) {
     e.preventDefault();
+    if (link.dataset.action === "close") $("#modal").close();
     route();
     return;
   }
