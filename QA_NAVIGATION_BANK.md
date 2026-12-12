@@ -20,4 +20,4 @@ Lượt cứu hộ mặc định gồm 30 bài không lặp, trộn đều 10 b�
 
 Các phép đo mobile dùng viewport Chrome, chưa thay thế thử trên thiết bị thật. Mã dài cuộn nội bộ. Bộ chấm không đánh giá đầy đủ khả năng giải thích; bản Pages là luyện tập, không tự thu bài tập trung.
 
-Đã có kết quả kiểm chứng cục bộ; báo cáo này chưa xác nhận GitHub Pages đang phục vụ commit mới.
+GitHub Pages built commit `f445db35d7c6a106942f867b32e1b5fd7abbb96a` thành công. HTML và6 tài nguyên có phiên bản khớp byte bản dựng. Browser công khai thử Trung tâm học→Luyện sửa mã và xác nhận90 bài, mỗi mức30.

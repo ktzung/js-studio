@@ -1,6 +1,6 @@
 # Điều hướng và ngân hàng sửa mã hai Studio
 
-Trạng thái: triển khai, review và kiểm chứng hoàn tất; đang cập nhật GitHub Pages.
+Trạng thái: hoàn tất; hai bản GitHub Pages đã được xác minh công khai.
 
 ## Bối cảnh và tiêu chí
 
@@ -20,10 +20,12 @@ Không đổi backend, quyền giảng viên hay thu dữ liệu; không thêm f
 - [x] CSS navigation: study.js + navigation.js/navigation.css; cung cấp hướng dẫn tích hợp, không sửa ngân hàng/build/index.
 - [x] Kiểm thử Node/build, browser toàn bộ bài sửa mới (đúng đạt, lỗi không đạt), Back/refresh/thoát lượt, bộ lọc và viewport.
 - [x] Review độc lập, cập nhật tài liệu/journal và trạng thái kế hoạch.
-- [ ] Commit/push cả hai repo, xác nhận Pages đúng commit và tài nguyên/bố cục công khai.
+- [x] Commit/push cả hai repo, xác nhận Pages đúng commit và tài nguyên/bố cục công khai.
 
 ## Review trọng tâm
 
 Không có đường cụt khi sidebar ẩn; tránh menu điều hướng trùng lặp; mọi bài có tên/mức/chủ đề và đường về danh sách. URL không kích hoạt vòng lặp route, không gắn lại listener hai lần; đổi hash trong lúc bắt đầu game không hủy game vừa tạo. Thoát có xác nhận và đóng/dừng runner. Bài sửa mới có kiểm tra âm cho phần tử/trạng thái không được đổi, thử lặp thao tác và dữ liệu biên khi phù hợp. Trộn đề không lặp, đủ số câu cho bộ lọc hoặc báo rõ số bài có sẵn.
 
 Bằng chứng cuối: JS 32 nhóm Node, 90/90 bài sửa good/broken; CSS 18 nhóm xác minh +8 Node, 198/198 dự án/challenges và143/143 giá trị. Browser hai Studio đã qua Back→tiếp tục→Back→xác nhận→Forward. CSS URL bước/Back/reload giữ nháp; JS Next/Back-list giữ chủ đề forms+mức1. Menu mobile và document390×844 không tràn; ba vùng desktop vẫn cùng màn hình. Review độc lập đã xử lý modifier-click, filtered Next, fractional step và same-URL history entry.
+
+Pages xác nhận built JS f445db35d7c6a106942f867b32e1b5fd7abbb96a và CSS 90562bfd5addec3189ba81d0f464b5173a6c82f9. Trang HTML và6 tài nguyên JS/29 tài nguyên CSS khớp byte bản dựng. Browser công khai xác nhận hub→thư viện, JS90 bài (30/30/30), CSS174 challenges (162 sửa+12 dựng).
