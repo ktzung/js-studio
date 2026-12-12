@@ -32,3 +32,9 @@ Ngày 12/12/2026. Phạm vi: bàn làm việc Practice/Challenge, định dạng
 ## Xác minh bản công khai
 
 GitHub Pages built commit `2d478faa9b6cccaa5d56a7fd5599b7d424cfe98d`, [Actions run 48940318186](https://github.com/ktzung/js-studio/actions/runs/48940318186) completed/success. Trang HTML, app, formatter, bốn stylesheet và JS/source ZIP/starter ZIP của p13 trả thành công, khớp byte với bản cục bộ. Mở [Practice My Notes](https://ktzung.github.io/js-studio/?v=compact-studio#bai-toan/p13/practice) trên origin công khai xác nhận mã đã xuống dòng; ba vùng đều trong viewport 1366×768, document 1366×768. Viewport 390×844 dùng tab, document 390×844.
+
+## Mở rộng sang KIỂM TRA
+
+DOM cứu hộ dùng cùng bố cục viewport với mã, kết quả và mẫu trên desktop; đã đo cả ba vùng trong 1366×768 và 1280×720, document không tràn. 390×844 chuyển ba tab tại cùng vị trí; tab Mẫu chỉ hiển thị reference. Kiểm tra mã bubbling lỗi trả kết quả không đạt đúng nghiệp vụ; đóng báo cáo quay lại so sánh được.
+
+Triệu phú có mã đặt đề/mã cạnh đáp án và bảng điểm; các vùng đều trong viewport 1366×768. Chọn đáp án đúng cộng 100 điểm, chuyển câu giữ điểm. 390×844 giữ đề/mã và đáp án trong hai vùng cuộn nội bộ, document 390×844. Luật 30 câu và bộ chấm không thay đổi; 29/29 nhóm Node và build đạt.

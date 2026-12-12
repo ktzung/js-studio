@@ -50,6 +50,8 @@ Lối vào mặc định là `#bai-toan`. Phương pháp dùng nhất quán tron
 
 Rubric 100 điểm: SELECT 20, LISTEN 20, HANDLE/CRUD 40, kiểm tra dữ liệu 10, tổ chức/giải thích mã 10. Hành vi và dữ liệu cung cấp bằng chứng cho **50 điểm tự động**; **50 điểm còn lại cần giảng viên đánh giá**. Vượt bộ test không chứng minh thuật toán đúng với mọi đầu vào, không tự đánh giá đầy đủ cấu trúc hay hiểu biết của người học.
 
+Phần KIỂM TRA cũng dùng bố cục gọn: DOM cứu hộ có mã/kết quả/mẫu cùng màn hình; điện thoại chuyển ba tab. Câu trắc nghiệm có mã đặt đề và mã cạnh đáp án, phản hồi và bảng điểm. Console và báo cáo kiểm tra mở theo yêu cầu.
+
 ## Học liệu trước đây vẫn dùng được
 
 Các ID và đường dẫn cũ được giữ: [28 chuyên đề](https://ktzung.github.io/js-studio/#nen-tang), [36 thí nghiệm JS–DOM](https://ktzung.github.io/js-studio/#hoc), [36 challenges](https://ktzung.github.io/js-studio/#challenges), 3 dự án × 4 bước và 59 API/khái niệm tra cứu. Tuyến nền tảng có 56 ví dụ, 28 bài tự làm và 84 câu tự kiểm tra; một ví dụ ES modules nhiều tệp được ghi rõ cách chạy ngoài script sandbox.
