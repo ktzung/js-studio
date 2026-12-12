@@ -1,6 +1,6 @@
 ---
 title: JS Studio — Problem First
-status: in-progress
+status: completed
 priority: P1
 effort: large
 branch: main
@@ -9,7 +9,7 @@ created: 2026-12-12
 
 # JS Studio — Problem First · DOM First · Language Later
 
-Trạng thái: hoàn thiện và kiểm chứng tại máy; đang chuẩn bị cập nhật GitHub Pages.
+Trạng thái: hoàn thiện, kiểm chứng và đã xuất bản GitHub Pages.
 
 ## Kết quả và tiêu chí
 
@@ -38,7 +38,7 @@ Mã tải xuống gồm ZIP index.html/css/style.css/js/script.js và README (k�
 - [x] Phase 2: 12 collection + 12 logic với biến thể nghiệp vụ và kiểm thử riêng.
 - [x] Phase 3: visualizer DOM/sự kiện, 100 mục từ điển, 16 tình huống debugging, knowledge map, assessment.
 - [x] Phase 4: 12 components + 4 data/storage/API; Teacher Mode.
-- [ ] Phase 5: kiểm thử 60 bài, hồi quy cũ, review độc lập, responsive/a11y, docs và GitHub Pages.
+- [x] Phase 5: kiểm thử 60 bài, hồi quy cũ, review độc lập, responsive/a11y, docs và GitHub Pages.
 
 ## Phân công và kiểm chứng
 
@@ -51,3 +51,5 @@ Xem `web/problems/CONTRACT.md`. Không đổi ID bài cũ, API launch cũ, luậ
 ## Bằng chứng nghiệm thu
 
 25/25 nhóm Node; 60/60 bài với ba biến thể; 14 mã lỗi Debugging bị từ chối đúng; 60/60 nguồn xuất chạy được; 48/48 bài cũ và111/111 ví dụ nền tảng. Đã thử p58 lưu bền, tách kho tham khảo/bộ chấm, My Notes đủCRUD, tự lưu sau tải lại, dialog từ điển, công cụ giảng viên và viewport CSS390px. Review độc lập không còn finding P1/P2 mở. Chi tiết và giới hạn thực tế trong `QA_PROBLEM_FIRST.md`. Các phase đều nằm trong kế hoạch này; không có phase file khác cần sync-back.
+
+Xuất bản xác nhận ngày 12/12/2026: Pages `built` đúng commit `9bf569aa3acc18a6552e55d4c6b2874652f39fa9`; Actions run `48921235626` completed/success. Website công khai có đủ 60 bài; HTML và bốn tài nguyên có phiên bản khớp bản dựng, bản độc lập/ZIP của p13 và p60 trả HTTP200 và khớp tệp đã kiểm chứng.

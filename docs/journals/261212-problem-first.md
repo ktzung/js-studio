@@ -30,3 +30,7 @@ Root đã ghi nhận các lần chạy thực tế sau tích hợp:
 - Fixture có viewport CSS 390px không tràn ngang ở thư viện, hướng dẫn, thực hành, từ điển và công cụ giảng viên: chiều rộng client/scroll đều 390px. Cách đặt viewport của kết nối Browser không có tác dụng trong lần thử, nên đây là kiểm tra layout bằng iframe CSS, chưa phải thử trên điện thoại thật.
 
 Chi tiết các ca, giới hạn sandbox và bằng chứng phát hành nằm trong báo cáo QA. Sau khi build lại, journal nguồn này được chép từ `web/journals/` sang `docs/journals/`; không sửa trực tiếp thư mục xuất rồi để lần build sau làm mất ghi nhận.
+
+## Xuất bản xác nhận
+
+Ngày 12/12/2026, Pages built đúng commit 9bf569aa3acc18a6552e55d4c6b2874652f39fa9; Actions run 48921235626 completed/success. Thư viện công khai hiển thị đủ60 bài. Trang và bốn tài nguyên có phiên bản cùng các mã/ZIP đại diện trả HTTP200, khớp bản dựng đã kiểm chứng. Kế hoạch đã hoàn thành; các giới hạn static hosting và đánh giá luyện tập được ghi trong QA_PROBLEM_FIRST.md.

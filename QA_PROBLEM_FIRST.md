@@ -32,4 +32,4 @@ Rubric có 50 điểm hành vi/dữ liệu có thể kiểm chứng; 50 điểm 
 
 ## Xuất bản
 
-Nguồn và bản dựng đã sẵn sàng để cập nhật kho ktzung/js-studio, nhánh main, thư mục docs. Xác minh Pages theo commit và kiểm tra trang công khai sau push.
+Đã xuất bản kho ktzung/js-studio, nhánh main, thư mục docs. Pages `built` đúng commit `9bf569aa3acc18a6552e55d4c6b2874652f39fa9`, không lỗi; [Actions run 48921235626](https://github.com/ktzung/js-studio/actions/runs/48921235626) completed/success. Mở website công khai xác nhận thư viện đủ 60 bài và sáu cấp độ. HTML cùng bốn tài nguyên app/styles/foundations/problems có phiên bản nội dung đều trả HTTP200 và khớp từng byte với bản dựng đã kiểm chứng. Kiểm tra thêm index/JS/mock-api và ZIP source/starter đại diện p13, p59, p60 đều khớp tệp cục bộ. Link sử dụng: https://ktzung.github.io/js-studio/?v=problem-first#bai-toan .
