@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Theo dõi lượng nước uống</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/script.js" defer></script>
+</head>
+<body>
+<section class="lesson-app" aria-label="Theo dõi lượng nước uống">
+  <h2>Theo dõi lượng nước uống</h2>
+  <div class="editor-fields">
+  <label for="entry-name">Thời điểm / nhãn lần uống</label>
+  <input id="entry-name" type="text" value="">
+  <label for="entry-amount">Lượng nước ml</label>
+  <input id="entry-amount" type="number" value="250">
+  </div>
+  <button id="save" type="button">Thêm</button>
+  <button id="cancel" type="button">Hủy sửa</button>
+  <p id="message" role="status" aria-live="polite"></p>
+  <label for="water-progress">Tiến độ mục tiêu của bài: 1500 ml</label>
+  <progress id="water-progress" max="1500" value="0"></progress>
+  <output id="summary" aria-live="polite"></output>
+  <section id="list" aria-label="Các bản ghi"></section>
+</section>
+</body>
+</html>

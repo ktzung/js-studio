@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bookmark Manager</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/script.js" defer></script>
+</head>
+<body>
+<section class="lesson-app" aria-label="Bookmark Manager">
+  <h2>Bookmark Manager</h2>
+  <div class="editor-fields">
+  <label for="entry-name">Tên liên kết</label>
+  <input id="entry-name" type="text" value="">
+  <label for="entry-url">URL HTTP(S)</label>
+  <input id="entry-url" type="text" value="">
+  <label for="entry-tags">Tag, ngăn bằng dấu phẩy</label>
+  <input id="entry-tags" type="text" value="">
+  </div>
+  <button id="save" type="button">Thêm</button>
+  <button id="cancel" type="button">Hủy sửa</button>
+  <p id="message" role="status" aria-live="polite"></p>
+  <label for="tag-filter">Lọc tag chính xác (để trống xem tất cả)</label><input id="tag-filter">
+  <output id="summary" aria-live="polite"></output>
+  <section id="list" aria-label="Các bản ghi"></section>
+</section>
+</body>
+</html>

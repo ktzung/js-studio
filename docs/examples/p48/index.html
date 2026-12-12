@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Survey Builder</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/script.js" defer></script>
+</head>
+<body>
+<section class="lesson-app" aria-label="Survey Builder">
+  <h2>Survey Builder</h2>
+  <div class="editor-fields">
+  <label for="entry-name">Nội dung câu hỏi</label>
+  <input id="entry-name" type="text" value="">
+  <label for="entry-kind">Kiểu trả lời</label>
+  <select id="entry-kind"><option value="text">Văn bản ngắn</option><option value="rating">Thang điểm 1–5</option></select>
+  <label for="entry-required">Bắt buộc</label>
+  <select id="entry-required"><option value="yes">Có</option><option value="no">Không</option></select>
+  </div>
+  <button id="save" type="button">Thêm</button>
+  <button id="cancel" type="button">Hủy sửa</button>
+  <p id="message" role="status" aria-live="polite"></p>
+
+  <output id="summary" aria-live="polite"></output>
+  <section id="list" aria-label="Các bản ghi"></section>
+</section>
+</body>
+</html>

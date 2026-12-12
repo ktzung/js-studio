@@ -96,7 +96,7 @@ export function createEditor(
   files,
   onChange,
   onRun,
-  { readOnly = false } = {},
+  { readOnly = false, onTerm = null } = {},
 ) {
   let language = "js",
     states = {},
@@ -133,6 +133,19 @@ export function createEditor(
           states[type] = u.state;
           if (u.docChanged && !sync) onChange(type, u.state.doc.toString());
         }),
+        EditorView.domEventHandlers({
+          click(event, current) {
+            if (!onTerm || !event.altKey) return false;
+            const position = current.posAtCoords({
+              x: event.clientX,
+              y: event.clientY,
+            });
+            const word =
+              position === null ? null : current.state.wordAt(position);
+            if (word) onTerm(current.state.sliceDoc(word.from, word.to));
+            return false;
+          },
+        }),
         EditorState.transactionFilter.of((tr) =>
           tr.newDoc.length > 60000 ? [] : tr,
         ),
@@ -142,6 +155,16 @@ export function createEditor(
     states[type] = create(type, files[type] || "");
   view = new EditorView({ state: states.js, parent: host });
   return {
+    reveal(type, query) {
+      this.select(type);
+      const position = view.state.doc.toString().indexOf(query);
+      if (position < 0) return false;
+      view.dispatch({
+        selection: { anchor: position, head: position + query.length },
+        scrollIntoView: true,
+      });
+      return true;
+    },
     get: () =>
       Object.fromEntries(
         Object.keys(states).map((k) => [k, states[k].doc.toString()]),

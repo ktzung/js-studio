@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Product Manager 2.0 — Fetch và xử lý lỗi</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/mock-api.js" defer></script>
+  <script src="js/script.js" defer></script>
+</head>
+<body>
+<section class="lesson-app" aria-label="Product Manager 2.0 — Fetch và xử lý lỗi">
+  <h2>Product Manager 2.0 — Fetch và xử lý lỗi</h2>
+  <div class="editor-fields">
+  <label for="entry-name">Tên sản phẩm</label>
+  <input id="entry-name" type="text" value="">
+  <label for="entry-price">Đơn giá</label>
+  <input id="entry-price" type="number" value="0">
+  <label for="entry-stock">Số tồn</label>
+  <input id="entry-stock" type="number" value="0">
+  </div>
+  <button id="save" type="button">Thêm</button>
+  <button id="cancel" type="button">Hủy sửa</button>
+  <p id="message" role="status" aria-live="polite"></p>
+  <p>Fetch đang gọi REST mô phỏng có độ trễ và lỗi chủ động, không gửi dữ liệu ra dịch vụ ngoài.</p>
+  <label for="failure-mode">Tình huống lần GET kế tiếp</label><select id="failure-mode"><option value="normal">Bình thường</option><option value="network">Lỗi kết nối mô phỏng</option><option value="server">HTTP 500</option></select>
+  <button id="reload" type="button">Đọc lại từ API</button>
+  <output id="summary" aria-live="polite"></output>
+  <section id="list" aria-label="Các bản ghi"></section>
+</section>
+</body>
+</html>

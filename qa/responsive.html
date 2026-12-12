@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>JS Studio · QA viewport 390px</title>
+  <style>
+    body { margin: 20px; color: #243449; background: #eef2f6; font: 16px/1.5 system-ui, sans-serif; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p { max-width: 900px; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    button { padding: 8px 12px; border: 1px solid #9baebe; border-radius: 6px; background: white; color: inherit; font: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid #236ab1; outline-offset: 2px; }
+    #status { padding: 10px; background: white; border-left: 4px solid #236ab1; white-space: pre-wrap; }
+    #mobile { display: block; width: 390px; height: 844px; border: 0; background: white; }
+  </style>
+</head>
+<body>
+  <h1>Kiểm chứng bố cục trong viewport 390 × 844px</h1>
+  <p>Khung bên dưới có viewport CSS riêng rộng 390px để kiểm tra media queries và tràn ngang. Đây là khung QA trên trình duyệt hiện tại, không phải xác nhận trên một thiết bị di động thật.</p>
+  <nav aria-label="Chọn màn hình để kiểm chứng">
+    <button type="button" data-route="#bai-toan">Lộ trình 60 bài</button>
+    <button type="button" data-route="#bai-toan/p13/explore">My Notes · Khám phá</button>
+    <button type="button" data-route="#bai-toan/p13/guided">My Notes · Hướng dẫn</button>
+    <button type="button" data-route="#bai-toan/p13/practice">My Notes · Thực hành</button>
+    <button type="button" data-route="#tu-dien">Từ điển</button>
+    <button type="button" data-route="#giao-vien">Công cụ giảng viên</button>
+  </nav>
+  <p id="status" role="status">Đang mở khung 390px…</p>
+  <iframe id="mobile" title="JS Studio trong viewport CSS rộng 390 pixel" width="390" height="844" style="width:390px;height:844px;border:0" src="./index.html#bai-toan"></iframe>
+  <script>
+    const frame = document.getElementById('mobile');
+    const status = document.getElementById('status');
+    let observer, pending = false;
+    function measure() {
+      pending = false;
+      try {
+        const root = frame.contentDocument.documentElement;
+        const viewport = frame.contentWindow.innerWidth;
+        const client = root.clientWidth;
+        const scroll = root.scrollWidth;
+        const overflow = scroll > client;
+        status.textContent = `Viewport trong iframe: ${viewport}px · clientWidth: ${client}px · scrollWidth: ${scroll}px · ${overflow ? 'CÓ TRÀN NGANG' : 'không tràn ngang'}\nĐường dẫn: ${frame.contentWindow.location.hash}`;
+        status.dataset.viewport = String(viewport);
+        status.dataset.clientWidth = String(client);
+        status.dataset.scrollWidth = String(scroll);
+        status.dataset.overflow = String(overflow);
+      } catch (error) {
+        status.textContent = 'Chưa đo được khung cùng origin: ' + error.message;
+      }
+    }
+    function queueMeasure() {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(measure);
+    }
+    frame.addEventListener('load', function () {
+      observer?.disconnect();
+      frame.contentWindow.addEventListener('hashchange', queueMeasure);
+      observer = new MutationObserver(queueMeasure);
+      observer.observe(frame.contentDocument.documentElement, { childList: true, subtree: true, attributes: true });
+      queueMeasure();
+    });
+    document.querySelector('nav').addEventListener('click', function (event) {
+      const button = event.target.closest('button[data-route]');
+      if (!button) return;
+      frame.contentWindow.location.hash = button.dataset.route;
+      queueMeasure();
+    });
+    window.addEventListener('resize', queueMeasure);
+  </script>
+</body>
+</html>

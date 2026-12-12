@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Danh sách bạn bè</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/script.js" defer></script>
+</head>
+<body>
+<section class="card" aria-labelledby="ten-bai"><h2 id="ten-bai">Danh sách bạn bè</h2>
+  <label for="ten-ban">Tên</label>
+  <input id="ten-ban" type="text">
+  <label for="nhom-ban">Nhóm</label>
+  <select id="nhom-ban"><option value="ban-hoc">Bạn học</option><option value="gia-dinh">Gia đình</option></select>
+  <button id="nut-them" type="button">Thêm người bạn</button>
+  <label for="loc-nhom">Lọc nhóm</label><select id="loc-nhom"><option value="all">Tất cả</option><option value="ban-hoc">Bạn học</option><option value="gia-dinh">Gia đình</option></select>
+  <p id="bao" role="status">Chưa có dữ liệu.</p>
+  <output id="tong">0 mục</output>
+  <ul id="danh-sach" aria-label="Danh sách người bạn"></ul>
+  <p id="ban-doc">Chưa đọc.</p>
+</section>
+</body>
+</html>

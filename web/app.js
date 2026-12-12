@@ -4,6 +4,10 @@ import {
   PREREQUISITES,
 } from "./foundations.js";
 import { createFoundationsReader } from "./foundations-ui.js";
+import { PROBLEMS, LEVELS } from "./problems/index.js";
+import { createProblemStudio } from "./problem-studio.js";
+import { createProblemPages } from "./problem-pages.js";
+import { DEBUG_CASES } from "./debugging.js";
 import { TOPICS, LABS, API_CATALOG } from "./curriculum.js";
 import { PROJECTS } from "./projects.js";
 import { mergeProgress } from "./progress.js";
@@ -45,6 +49,7 @@ const TASKS = [
   ...CHALLENGES,
   ...PROJECTS.flatMap((p) => p.steps),
   ...FOUNDATIONS,
+  ...PROBLEMS,
 ];
 const validIDs = new Set(TASKS.map((t) => t.id));
 const key = "js-studio-progress-v1";
@@ -65,6 +70,7 @@ try {
 } catch {}
 const drafts = new Map();
 let foundationsReader;
+let problemStudio, problemPages;
 let editor,
   preview,
   reference,
@@ -101,6 +107,7 @@ function modal(html) {
   $("#modal").showModal();
 }
 function cleanup() {
+  problemStudio?.dispose();
   foundationsReader?.dispose();
   routeGeneration++;
   clearInterval(timer);
@@ -132,21 +139,45 @@ function foundationSidebar(active) {
 }
 function sidebar(mode, active = "") {
   const list = mode === "challenges" ? CHALLENGES : LABS;
-  return `<aside class="sidebar"><div class="sidebar-label">Phòng thí nghiệm</div><nav class="study-nav" aria-label="Cách học"><a class="${mode === "nen-tang" ? "active" : ""}" href="#nen-tang">Nền tảng JavaScript</a><a class="${mode === "hoc" ? "active" : ""}" href="#hoc">Thí nghiệm JS–DOM</a><a class="${mode === "api" ? "active" : ""}" href="#api">Tra cứu API DOM</a><a class="${mode === "du-an" ? "active" : ""}" href="#du-an">Dự án mẫu</a><a class="${mode === "challenges" ? "active" : ""}" href="#challenges">Challenges <span>${CHALLENGES.length}</span></a></nav>${
-    mode === "nen-tang"
-      ? foundationSidebar(active)
-      : ["hoc", "challenges"].includes(mode)
-        ? `<label class="sidebar-search"><span>Tìm bài học</span><input id="lesson-search" placeholder="Tên bài, API hoặc chủ đề…" type="search"></label><div class="module-list">${TOPICS.map(
-            (t) =>
-              `<details class="module" ${list.some((l) => l.id === active && l.topic === t.id) ? "open" : ""}><summary><span>${esc(t.name)}</span><small>${list.filter((l) => l.topic === t.id).length}</small></summary>${list
-                .filter((l) => l.topic === t.id)
-                .map(
-                  (l) =>
-                    `<a href="#${mode}/${l.id}" class="lesson-link ${l.id === active ? "current" : ""}" data-search="${esc((l.title + " " + topicName(l.topic) + " " + l.js).toLowerCase())}"><span class="lesson-check">${progress.done.includes(l.id) ? "✓" : "·"}</span>${esc(l.title)}</a>`,
-                )
-                .join("")}</details>`,
-          ).join("")}</div>`
-        : `<div class="side-note"><strong>Từ dữ liệu đến giao diện</strong><p>Chọn nút DOM. Gắn hành vi. Thay đổi trạng thái. Quan sát lại kết quả.</p></div>`
+  return `<aside class="sidebar"><div class="sidebar-label">Learn by Doing</div><nav class="study-nav" aria-label="Cách học"><a class="${mode === "bai-toan" ? "active" : ""}" href="#bai-toan">Bài toán thực hành <span>${PROBLEMS.length}</span></a><div class="problem-side-links">${[
+    ["tu-dien", "Từ điển"],
+    ["ban-do", "Bản đồ kiến thức"],
+    ["go-loi", "Debugging Lab"],
+    ["giao-vien", "Dành cho GV"],
+  ]
+    .map(
+      ([id, label]) =>
+        `<a class="${mode === id ? "active" : ""}" href="#${id}">${label}</a>`,
+    )
+    .join(
+      "",
+    )}</div><details class="legacy-study" ${["nen-tang", "hoc", "api", "du-an", "challenges"].includes(mode) ? "open" : ""}><summary>Tham khảo & thí nghiệm</summary><a class="${mode === "nen-tang" ? "active" : ""}" href="#nen-tang">Nền tảng JavaScript</a><a class="${mode === "hoc" ? "active" : ""}" href="#hoc">Thí nghiệm JS–DOM</a><a class="${mode === "api" ? "active" : ""}" href="#api">Tra cứu API DOM</a><a class="${mode === "du-an" ? "active" : ""}" href="#du-an">Dự án mẫu</a><a class="${mode === "challenges" ? "active" : ""}" href="#challenges">Challenges <span>${CHALLENGES.length}</span></a></details></nav>${
+    mode === "bai-toan"
+      ? `<label class="sidebar-search"><span>Tìm bài trong lộ trình</span><input id="lesson-search" placeholder="Tên bài hoặc kiến thức…" type="search"></label><div class="module-list">${LEVELS.map(
+          (level, i) =>
+            `<details class="module" ${PROBLEMS.some((p) => p.id === active && p.level === i) ? "open" : ""}><summary><span>${i} · ${esc(level)}</span><small>${PROBLEMS.filter((p) => p.level === i).length}</small></summary>${PROBLEMS.filter(
+              (p) => p.level === i,
+            )
+              .map(
+                (p) =>
+                  `<a class="lesson-link ${p.id === active ? "current" : ""}" href="#bai-toan/${p.id}/explore" data-search="${esc((p.title + " " + p.description + " " + p.languageConcepts.join(" ")).toLocaleLowerCase("vi"))}"><span class="lesson-check">${progress.done.includes(p.id) ? "✓" : String(p.number).padStart(2, "0")}</span>${esc(p.title)}</a>`,
+              )
+              .join("")}</details>`,
+        ).join("")}</div>`
+      : mode === "nen-tang"
+        ? foundationSidebar(active)
+        : ["hoc", "challenges"].includes(mode)
+          ? `<label class="sidebar-search"><span>Tìm bài học</span><input id="lesson-search" placeholder="Tên bài, API hoặc chủ đề…" type="search"></label><div class="module-list">${TOPICS.map(
+              (t) =>
+                `<details class="module" ${list.some((l) => l.id === active && l.topic === t.id) ? "open" : ""}><summary><span>${esc(t.name)}</span><small>${list.filter((l) => l.topic === t.id).length}</small></summary>${list
+                  .filter((l) => l.topic === t.id)
+                  .map(
+                    (l) =>
+                      `<a href="#${mode}/${l.id}" class="lesson-link ${l.id === active ? "current" : ""}" data-search="${esc((l.title + " " + topicName(l.topic) + " " + l.js).toLowerCase())}"><span class="lesson-check">${progress.done.includes(l.id) ? "✓" : "·"}</span>${esc(l.title)}</a>`,
+                  )
+                  .join("")}</details>`,
+            ).join("")}</div>`
+          : `<div class="side-note"><strong>Từ dữ liệu đến giao diện</strong><p>Chọn nút DOM. Gắn hành vi. Thay đổi trạng thái. Quan sát lại kết quả.</p></div>`
   }<div class="sidebar-progress"><span>${progress.done.length} hoạt động đã đạt</span><button data-action="progress">Quản lý tiến độ</button></div></aside>`;
 }
 function shell(mode, content, active = "") {
@@ -687,7 +718,27 @@ function route() {
     game = null;
   }
   const [mode = "", id, step] = location.hash.slice(1).split("/");
-  if (!mode || mode === "nen-tang") {
+  if (!mode || mode === "bai-toan") {
+    id ? problemStudio.open(id, step) : problemStudio.list();
+    return;
+  }
+  if (mode === "tu-dien") {
+    problemPages.dictionary();
+    return;
+  }
+  if (mode === "ban-do") {
+    problemPages.map();
+    return;
+  }
+  if (mode === "go-loi") {
+    problemPages.debugging();
+    return;
+  }
+  if (mode === "giao-vien") {
+    problemPages.teacher();
+    return;
+  }
+  if (mode === "nen-tang") {
     id ? foundationsReader.showLesson(id) : foundationsReader.renderLibrary();
     return;
   }
@@ -753,8 +804,22 @@ document.addEventListener("click", async (e) => {
   }
   const b = e.target.closest("[data-action]");
   if (!b) return;
+  if (b.dataset.action?.startsWith("problem-")) {
+    await problemStudio.click(b);
+    return;
+  }
+  if (problemPages.click(b)) return;
   if (foundationsReader.handleClick(b)) return;
   const a = b.dataset.action;
+  if (a === "theme") {
+    const theme = document.body.dataset.theme === "dark" ? "light" : "dark";
+    document.body.dataset.theme = theme;
+    try {
+      localStorage.setItem("js-studio-theme", theme);
+    } catch {}
+    b.textContent = theme === "dark" ? "Giao diện sáng" : "Giao diện tối";
+    return;
+  }
   if (a === "close") $("#modal").close();
   else if (a === "focus") {
     document.body.classList.toggle("focus-mode");
@@ -872,7 +937,7 @@ document.addEventListener("click", async (e) => {
     download("JS_Studio_Ket_qua.json", lastResult);
   else if (a === "progress")
     modal(
-      `<h2>Tiến độ trên thiết bị này</h2><p>${progress.done.length} hoạt động đã đạt; ${progress.assisted.length} có tham khảo lời giải. ${progress.attempts.length} lượt chơi gần nhất.</p><p>Trình duyệt lưu trạng thái hoàn thành và điểm tổng. Mã đang soạn không tự lưu khi đóng trang.</p><div class="button-row"><button class="btn" data-action="export-progress">Tải tiến độ</button><button class="btn secondary" data-action="import-progress">Nhập tiến độ</button></div><details class="danger-zone"><summary>Xóa tiến độ trên thiết bị</summary><p>Hãy tải bản sao trước nếu cần giữ lại.</p><button class="btn danger" data-action="clear-progress">Xóa tiến độ</button></details>`,
+      `<h2>Tiến độ trên thiết bị này</h2><p>${progress.done.length} hoạt động đã đạt; ${progress.assisted.length} có tham khảo lời giải. ${progress.attempts.length} lượt chơi gần nhất.</p><p>Trình duyệt lưu trạng thái hoàn thành và điểm tổng. Mã trong lộ trình Bài toán được tự lưu theo bài và chế độ trên thiết bị. Vùng thí nghiệm/trò chơi cũ chỉ giữ nháp trong phiên; hãy tải mã nếu cần.</p><div class="button-row"><button class="btn" data-action="export-progress">Tải tiến độ</button><button class="btn secondary" data-action="import-progress">Nhập tiến độ</button></div><details class="danger-zone"><summary>Xóa tiến độ trên thiết bị</summary><p>Hãy tải bản sao trước nếu cần giữ lại.</p><button class="btn danger" data-action="clear-progress">Xóa tiến độ</button></details>`,
     );
   else if (a === "export-progress")
     download("JS_Studio_Tien_do.json", progress);
@@ -886,7 +951,7 @@ document.addEventListener("click", async (e) => {
     toast("Đã xóa tiến độ trên thiết bị này.");
   } else if (a === "help")
     modal(
-      '<h2>Đọc hiểu JavaScript, vận dụng vào DOM</h2><p>Bắt đầu ở <a href="#nen-tang" data-action="close">Nền tảng JavaScript</a>: chọn một trong 28 chuyên đề, đọc giải thích, dự đoán kết quả rồi sửa và chạy ví dụ. Mở bài tự làm và kiểm tra kết quả. Trả lời đúng ba câu tự kiểm tra để lưu tiến độ chuyên đề; sau đó theo liên kết Vận dụng trong Studio.</p><ol><li>Trong thí nghiệm DOM, đọc mục tiêu và kiến thức tiên quyết.</li><li>Sửa JS, HTML hoặc CSS trong cùng cửa sổ mã. Bấm Chạy mã hoặc Ctrl/⌘+Enter.</li><li>Bấm, nhập liệu và gửi biểu mẫu trong Kết quả của bạn. Quan sát Cây DOM, Console và Sự kiện.</li><li>Bật Giao diện mẫu để thao tác song song. Mẫu chạy độc lập để bạn so sánh cùng hành vi.</li><li>Bấm Kiểm tra hành vi. Hệ thống chạy thao tác thử trên DOM mới và giải thích mục tiêu chưa đạt.</li></ol><p>Chạy lại đặt lại DOM và bộ nhớ mô phỏng. studioStorage và studioFetch là tiện ích mô phỏng của Studio; localStorage và fetch là API thật được học trong lý thuyết. Khung thực hành không gọi dịch vụ ngoài.</p>',
+      '<h2>Học từ bài toán, hiểu JavaScript qua ba bước</h2><p>Bắt đầu ở <a href="#bai-toan" data-action="close">Bài toán thực hành</a>: thử sản phẩm mẫu, chọn Hướng dẫn để nối SELECT → LISTEN → HANDLE, rồi tự hoàn thiện mã trong Thực hành hoặc Thử thách. Alt + nhấn từ khóa trong mã hoặc dùng nút thuật ngữ để tra từ điển; HTML và JS song song ở Hướng dẫn. Mã bài toán tự lưu theo bài/chế độ; tải ZIP để mang sang VS Code.</p><p>Sau khi thực hành, quay lại <a href="#nen-tang" data-action="close">Nền tảng JavaScript</a>: chọn một trong 28 chuyên đề, đọc giải thích, dự đoán kết quả rồi sửa và chạy ví dụ. Mở bài tự làm và kiểm tra kết quả. Trả lời đúng ba câu tự kiểm tra để lưu tiến độ chuyên đề; sau đó theo liên kết Vận dụng trong Studio.</p><ol><li>Trong thí nghiệm DOM, đọc mục tiêu và kiến thức tiên quyết.</li><li>Sửa JS, HTML hoặc CSS trong cùng cửa sổ mã. Bấm Chạy mã hoặc Ctrl/⌘+Enter.</li><li>Bấm, nhập liệu và gửi biểu mẫu trong Kết quả của bạn. Quan sát Cây DOM, Console và Sự kiện.</li><li>Bật Giao diện mẫu để thao tác song song. Mẫu chạy độc lập để bạn so sánh cùng hành vi.</li><li>Bấm Kiểm tra hành vi. Hệ thống chạy thao tác thử trên DOM mới và giải thích mục tiêu chưa đạt.</li></ol><p>Chạy lại đặt lại DOM và bộ nhớ mô phỏng. studioStorage và studioFetch là tiện ích mô phỏng của Studio; localStorage và fetch là API thật được học trong lý thuyết. Khung thực hành không gọi dịch vụ ngoài.</p>',
     );
   else if (a === "sources")
     modal(
@@ -894,6 +959,8 @@ document.addEventListener("click", async (e) => {
     );
 });
 document.addEventListener("input", (e) => {
+  problemStudio.input(e.target);
+  problemPages.input(e.target);
   foundationsReader.handleInput(e.target.id);
   if (e.target.id === "lesson-search") {
     const text = e.target.value.toLocaleLowerCase("vi");
@@ -916,6 +983,8 @@ document.addEventListener("input", (e) => {
   if (["api-search", "api-group"].includes(e.target.id)) filterAPI();
 });
 document.addEventListener("change", async (e) => {
+  problemStudio.change(e.target);
+  problemPages.input(e.target);
   foundationsReader.handleChange(e.target);
   if (["challenge-topic", "challenge-level"].includes(e.target.id))
     filterChallenges();
@@ -946,10 +1015,48 @@ document.addEventListener("change", async (e) => {
 });
 window.addEventListener("hashchange", route);
 window.addEventListener("beforeunload", (e) => {
+  problemStudio?.flushDraft();
   if (dirty) {
     e.preventDefault();
     e.returnValue = "";
   }
+});
+problemPages = createProblemPages({ shell, esc, modal, toast });
+problemPages.setDebugCases(DEBUG_CASES);
+problemStudio = createProblemStudio({
+  shell,
+  esc,
+  markDone,
+  getDone: () => progress.done,
+  toast,
+  showTerm: (entry, lesson) => problemPages.term(entry, lesson),
+});
+try {
+  document.body.dataset.theme =
+    localStorage.getItem("js-studio-theme") || "light";
+} catch {}
+$("[data-action=theme]").textContent =
+  document.body.dataset.theme === "dark" ? "Giao diện sáng" : "Giao diện tối";
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape")
+    $('[data-action="problem-close-preview"]')?.click();
+  const tab = event.target.closest?.('.problem-lesson [role="tab"]');
+  if (!tab || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key))
+    return;
+  const tabs = [
+    ...tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]'),
+  ];
+  const index = tabs.indexOf(tab);
+  const next =
+    event.key === "Home"
+      ? 0
+      : event.key === "End"
+        ? tabs.length - 1
+        : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) %
+          tabs.length;
+  event.preventDefault();
+  tabs[next].click();
+  tabs[next].focus();
 });
 foundationsReader = createFoundationsReader({
   shell,

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Quản lý ghi chú cá nhân</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/script.js" defer></script>
+</head>
+<body>
+<section class="card" aria-labelledby="tieu-de">
+  <h2 id="tieu-de">My Notes · Ghi chú cá nhân</h2>
+  <label for="noi-dung">Nội dung ghi chú</label>
+  <textarea id="noi-dung" rows="3" placeholder="Ví dụ: ôn DOM lúc 19 giờ"></textarea>
+  <div class="button-row">
+    <button id="nut-tao" type="button">Tạo ghi chú</button>
+    <button id="nut-doc" type="button">Đọc ghi chú</button>
+    <button id="nut-sua" type="button">Sửa ghi chú</button>
+    <button id="nut-xoa" type="button">Xóa ghi chú</button>
+  </div>
+  <p id="trang-thai" role="status">Chưa có ghi chú.</p>
+  <section aria-label="Ghi chú đang quản lý" id="khu-vuc-ghi-chu"></section>
+  <section aria-labelledby="nhan-ban-doc">
+    <h3 id="nhan-ban-doc">Bản đọc hiện tại</h3>
+    <p id="ban-doc">Chưa có nội dung để đọc.</p>
+  </section>
+</section>
+</body>
+</html>

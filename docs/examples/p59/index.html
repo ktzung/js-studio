@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Student Manager 2.0 — REST CRUD</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/mock-api.js" defer></script>
+  <script src="js/script.js" defer></script>
+</head>
+<body>
+<section class="lesson-app" aria-label="Student Manager 2.0 — REST CRUD">
+  <h2>Student Manager 2.0 — REST CRUD</h2>
+  <div class="editor-fields">
+  <label for="entry-name">Tên sinh viên</label>
+  <input id="entry-name" type="text" value="">
+  <label for="entry-email">Email</label>
+  <input id="entry-email" type="text" value="">
+  </div>
+  <button id="save" type="button">Thêm</button>
+  <button id="cancel" type="button">Hủy sửa</button>
+  <p id="message" role="status" aria-live="polite"></p>
+  <p>REST đang được mô phỏng, không phải hệ thống hồ sơ sinh viên thật.</p>
+  <button id="reload" type="button">Đọc lại từ API</button>
+  <output id="summary" aria-live="polite"></output>
+  <section id="list" aria-label="Các bản ghi"></section>
+</section>
+</body>
+</html>

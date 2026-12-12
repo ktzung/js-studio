@@ -1,13 +1,17 @@
 import { formatConsoleValue } from "./console-format.js";
 import { instrument } from "./instrument.js";
 import { cleanMessage } from "./messages.js";
+import { installProblemRuntime } from "./problem-runtime.js";
+import { installMockAPI } from "./mock-api.js";
 export const BASE_CSS = `*{box-sizing:border-box}body{margin:0;padding:24px;font:16px/1.6 'Be Vietnam Pro',system-ui,sans-serif;color:#243449;background:#f8fafc}h1,h2,h3,p{margin:0 0 14px}h1,h2{font-size:24px}button,input,select,textarea{font:inherit}button{cursor:pointer;background:#f4c454;color:#29313c;border:1px solid #bd8a1c;border-radius:8px;padding:9px 15px;margin:4px}button:disabled{opacity:.5;cursor:default}input,select,textarea{border:1px solid #adbccf;border-radius:7px;padding:9px;margin:4px;max-width:100%}label{display:block;margin:8px 0}ul,ol{padding-left:25px}li{margin:8px 0}.card,.panel{background:white;border:1px solid #d4dfeb;border-radius:12px;padding:18px;margin:10px 0}.active,.selected{background:#fff0be;border-color:#ae7c14}.done{text-decoration:line-through;color:#657083}.error{color:#a52c35}.success{color:#126045}.hidden,[hidden]{display:none!important}output{display:inline-block;font-weight:700;padding:8px}a{color:#1d5791}:focus-visible{outline:3px solid #3376b7;outline-offset:2px}`;
 
 // Serialized into an opaque-origin iframe. It holds no parent privileges or credentials.
-function bootstrap(config, stringify) {
+function bootstrap(config, stringify, installProblemRuntime, installMockAPI) {
   const { token, tests } = config;
   const send = (type, data) =>
     parent.postMessage({ studio: true, token, type, data }, "*");
+  const find = Document.prototype.querySelector;
+  const findAll = Document.prototype.querySelectorAll;
   const logs = [],
     runtimeErrors = [],
     memory = new Map();
@@ -98,13 +102,32 @@ function bootstrap(config, stringify) {
           key: e.key || "",
           value: e.target.value?.slice?.(0, 80) || "",
         });
+        if (config.trace) setTimeout(snapshot, 0);
       },
       true,
     );
   let scheduled = false;
+  const nodeIds = new WeakMap();
+  let nextNodeId = 1;
   const snapshot = () => {
     scheduled = false;
     const nodes = [];
+    if (config.trace) {
+      const body = document.body;
+      const uid =
+        nodeIds.get(body) || (nodeIds.set(body, nextNodeId), nextNodeId++);
+      nodes.push({
+        tag: "body",
+        id: body.id,
+        selector: "body",
+        classes: [...body.classList],
+        depth: 0,
+        text: "",
+        attrs: "",
+        uid,
+        state: body.getAttribute("style") || "",
+      });
+    }
     function walk(n, depth, path = "body") {
       if (nodes.length >= 100 || depth > 8) return;
       for (const [index, c] of [...n.children].entries()) {
@@ -132,11 +155,23 @@ function bootstrap(config, stringify) {
             .slice(0, 5)
             .map((a) => a.name + '="' + a.value.slice(0, 60) + '"')
             .join(" "),
+          ...(config.trace
+            ? {
+                uid:
+                  nodeIds.get(c) || (nodeIds.set(c, nextNodeId), nextNodeId++),
+                state: [
+                  c.getAttribute("style") || "",
+                  c.value ?? "",
+                  c.checked ?? "",
+                  c.hidden,
+                ].join(" | "),
+              }
+            : {}),
         });
         walk(c, depth + 1, selector);
       }
     }
-    walk(document.body, 0);
+    walk(document.body, config.trace ? 1 : 0);
     send("dom", nodes);
   };
   new MutationObserver(() => {
@@ -154,7 +189,7 @@ function bootstrap(config, stringify) {
     if (e.source !== parent || e.data?.token !== token) return;
     if (e.data.type === "inspect") {
       try {
-        const n = document.querySelector(e.data.selector);
+        const n = find.call(document, e.data.selector);
         n?.scrollIntoView({ block: "center" });
         if (n) {
           n.animate(
@@ -171,7 +206,7 @@ function bootstrap(config, stringify) {
   const wait = (ms) =>
     new Promise((r) => setTimeout(r, Math.min(2000, Math.max(0, ms))));
   function check(e) {
-    const nodes = [...document.querySelectorAll(e.selector)];
+    const nodes = [...findAll.call(document, e.selector)];
     if (e.count !== undefined && nodes.length !== e.count)
       return "Số phần tử: cần " + e.count + ", nhận " + nodes.length;
     if (e.count === 0) return null;
@@ -205,17 +240,56 @@ function bootstrap(config, stringify) {
     }
     return null;
   }
+  function waitFor(expectation) {
+    if (!check(expectation)) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      let timer;
+      const observer = new MutationObserver(verify);
+      function finish(error) {
+        clearTimeout(timer);
+        observer.disconnect();
+        error ? reject(error) : resolve();
+      }
+      function verify() {
+        try {
+          if (!check(expectation)) finish();
+        } catch (error) {
+          finish(error);
+        }
+      }
+      observer.observe(document.body, {
+        attributes: true,
+        childList: true,
+        subtree: true,
+        characterData: true,
+      });
+      timer = setTimeout(
+        () =>
+          finish(
+            new Error(
+              "Chờ trạng thái DOM quá thời gian: " + expectation.selector,
+            ),
+          ),
+        Math.min(5000, Math.max(100, Number(expectation.timeout) || 5000)),
+      );
+      verify();
+    });
+  }
   async function runTests() {
     const results = [];
     for (const test of tests || []) {
       let error = null;
       try {
         for (const a of test.actions || []) {
+          if (a.type === "waitFor") {
+            await waitFor(a);
+            continue;
+          }
           if (a.type === "wait") {
             await wait(a.ms || 250);
             continue;
           }
-          const n = document.querySelector(a.selector);
+          const n = find.call(document, a.selector);
           if (!n) throw new Error("Không tìm thấy " + a.selector);
           if (a.type === "click") n.click();
           else if (a.type === "input" || a.type === "change") {
@@ -265,6 +339,9 @@ function bootstrap(config, stringify) {
     },
     { once: true },
   );
+  if (config.mockApi) installMockAPI((data) => send("api", data));
+  if (config.trace || config.storageData !== null)
+    installProblemRuntime(config, send, label);
 }
 
 const safeJSON = (value) =>
@@ -272,7 +349,17 @@ const safeJSON = (value) =>
     .replace(/</g, "\\u003c")
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
-export function makeDocument(files, { token, guard, tests = [] }) {
+export function makeDocument(
+  files,
+  {
+    token,
+    guard,
+    tests = [],
+    trace = false,
+    storageData = null,
+    mockApi = false,
+  },
+) {
   const js = instrument(files.js, guard);
   // Markup is confined to the child document; active embedded documents are stripped.
   const html = files.html
@@ -293,9 +380,13 @@ export function makeDocument(files, { token, guard, tests = [] }) {
     '">(' +
     bootstrap.toString() +
     ")(" +
-    safeJSON({ token, guard, tests }) +
+    safeJSON({ token, guard, tests, trace, storageData, mockApi }) +
     "," +
     formatConsoleValue.toString() +
+    "," +
+    installProblemRuntime.toString() +
+    "," +
+    installMockAPI.toString() +
     ');</script><script nonce="' +
     nonce +
     '">' +
@@ -307,7 +398,15 @@ export function makeDocument(files, { token, guard, tests = [] }) {
 export function launch(
   container,
   files,
-  { tests = [], onMessage = () => {}, hidden = false } = {},
+  {
+    tests = [],
+    onMessage = () => {},
+    hidden = false,
+    trace = false,
+    storageData = null,
+    mockApi = false,
+    reportTimeout = 12000,
+  } = {},
 ) {
   const token = crypto.randomUUID().replace(/-/g, ""),
     guard = "__tick_" + token;
@@ -357,24 +456,37 @@ export function launch(
   }
   window.addEventListener("message", receive);
   try {
-    iframe.srcdoc = makeDocument(files, { token, guard, tests });
+    iframe.srcdoc = makeDocument(files, {
+      token,
+      guard,
+      tests,
+      trace,
+      storageData,
+      mockApi,
+    });
   } catch (e) {
     window.removeEventListener("message", receive);
     throw e;
   }
   container.append(iframe);
-  timeout = setTimeout(() => {
-    if (tests.length)
-      resolveReport([
-        {
-          name: "Giới hạn thời gian",
-          pass: false,
-          error:
-            "Bài kiểm tra chưa hoàn tất sau 12 giây. Kiểm tra vòng lặp và mã bất đồng bộ.",
-        },
-      ]);
-    resolveReady(false);
-  }, 12000);
+  timeout = setTimeout(
+    () => {
+      if (tests.length)
+        resolveReport([
+          {
+            name: "Giới hạn thời gian",
+            pass: false,
+            error:
+              "Bài kiểm tra chưa hoàn tất trong thời gian cho phép. Kiểm tra vòng lặp và trạng thái bất đồng bộ.",
+          },
+        ]);
+      resolveReady(false);
+    },
+    Math.min(
+      30000,
+      Math.max(1000, Number.isFinite(reportTimeout) ? reportTimeout : 12000),
+    ),
+  );
   return {
     iframe,
     ready,

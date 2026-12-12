@@ -1,2 +1,3 @@
-# Bundled Prettier contains intentional whitespace in string literals.
-docs/formatter.js -whitespace
+# Generated bundles may contain intentional whitespace in learning-code strings.
+docs/*.js linguist-generated=true -whitespace
+docs/examples/** linguist-generated=true -whitespace
