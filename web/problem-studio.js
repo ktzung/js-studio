@@ -65,7 +65,11 @@ export function createProblemStudio({
     checker?.stop();
     preview = reference = checker = null;
     lesson = null;
-    document.body.classList.remove("problem-presenting", "problem-big-code");
+    document.body.classList.remove(
+      "problem-presenting",
+      "problem-big-code",
+      "problem-studio-active",
+    );
   }
   function baseFiles(kind = mode) {
     return {
@@ -134,7 +138,7 @@ export function createProblemStudio({
   function table(headers, rows) {
     return `<div class="problem-table"><table><thead><tr>${headers.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((v) => `<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   }
-  function open(id, selectedMode = "explore") {
+  async function open(id, selectedMode = "explore") {
     const found = PROBLEMS.find((p) => p.id === id);
     if (!found) {
       list();
@@ -144,11 +148,29 @@ export function createProblemStudio({
       MODES.find((m) => m.id === selectedMode)?.id || "explore";
     shell(
       "bai-toan",
+      '<p class="studio-loading" role="status">Đang mở mã đã định dạng…</p>',
+      id,
+    );
+    const opening = epoch;
+    let prepared = found;
+    try {
+      formatter ??= await import("./formatter.js");
+      prepared = await formatter.formatLesson(found);
+    } catch {
+      /* Authored code remains usable if the formatter cannot load. */
+    }
+    if (opening !== epoch) return;
+    shell(
+      "bai-toan",
       `<article class="problem-lesson" data-mode="${currentMode}">${lessonHeader(found, currentMode)}<div id="problem-mode-body"></div></article>`,
       id,
     );
-    lesson = found;
+    lesson = prepared;
     mode = currentMode;
+    document.body.classList.toggle(
+      "problem-studio-active",
+      ["practice", "challenge"].includes(mode),
+    );
     step = 1;
     revision = 0;
     assisted = ["explore", "guided", "review"].includes(mode);
@@ -269,7 +291,8 @@ export function createProblemStudio({
   }
   function practiceHTML() {
     const challenge = mode === "challenge";
-    return `${outcomeHTML()}${challenge ? `<section class="problem-challenge-brief"><h2>Yêu cầu thực hiện</h2><p>${esc(lesson.description)}</p><ul>${lesson.checklist.map((c) => `<li>${esc(c)}</li>`).join("")}</ul><p>HTML/CSS được cung cấp; tự viết JavaScript. Lời giải chỉ hiện khi chủ động yêu cầu và được ghi dấu có tham khảo.</p></section>` : `<details open><summary>Nhiệm vụ thực hành có hướng dẫn</summary><ol>${lesson.practiceTasks.map((p) => `<li>${esc(p)}</li>`).join("")}</ol></details>`}<section class="problem-work-area" id="problem-work-area"><div class="problem-work-toolbar"><button class="btn" data-action="problem-run">Chạy mã <kbd>Ctrl/⌘ ↵</kbd></button><button class="btn secondary" data-action="problem-check">Kiểm tra hành vi</button><button class="quiet" data-action="problem-stop">Dừng</button><button class="quiet" data-action="problem-reset">Đặt lại</button><button class="quiet" data-action="problem-solution">Tham khảo lời giải</button><span id="problem-run-state" role="status"></span></div><div class="problem-work-options"><label><input type="checkbox" id="problem-compare" checked> Giao diện mẫu độc lập</label><label>Tỷ lệ vùng mã <input type="range" id="problem-width" min="30" max="70" value="50" aria-label="Tỷ lệ vùng mã"></label><button class="quiet" data-action="problem-fullscreen">Phóng to kết quả</button></div><div class="problem-workbench" id="problem-workbench"><section class="problem-editor-panel"><div class="problem-file-tabs" role="tablist" aria-label="Tệp bài toán">${["js", "html", "css"].map((f) => `<button role="tab" aria-selected="${f === "js"}" data-action="problem-file" data-file="${f}">${f === "js" ? "js/script.js" : f === "html" ? "index.html" : "css/style.css"}</button>`).join("")}<button data-action="problem-format" class="quiet">Định dạng</button></div><div id="problem-editor"></div><div class="problem-editor-footer"><span id="problem-save-state" role="status">Tự lưu trên thiết bị</span><button class="quiet" data-action="problem-copy-code">Sao chép tệp</button><button class="quiet" data-action="problem-download">Tải mã ZIP</button></div></section><section class="problem-output-panel"><div class="problem-previews"><section><h3>Kết quả của bạn</h3><div id="problem-preview" class="problem-live-preview"></div></section><section id="problem-reference-box"><h3>Giao diện mẫu · thử cùng thao tác</h3><div id="problem-reference" class="problem-live-preview"></div></section></div><div class="problem-inspector"><div class="problem-inspector-tabs" role="tablist" aria-label="Công cụ bài toán">${[
+    const study = `${outcomeHTML()}<h2>Yêu cầu bài toán</h2><p>${esc(lesson.realWorldProblem)}</p>${challenge ? `<ul>${lesson.checklist.map((c) => `<li>${esc(c)}</li>`).join("")}</ul><p>Tự viết JavaScript theo ba bước. Lời giải chỉ được nạp khi chủ động yêu cầu.</p>` : `<h3>Thực hành có hướng dẫn</h3><ol>${lesson.practiceTasks.map((p) => `<li>${esc(p)}</li>`).join("")}</ol>`}<h2>Biến thể độc lập</h2>${lesson.challenges.map((c) => `<h3>${esc(c.title)}</h3><p>${esc(c.task)}</p><ul>${c.criteria.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`).join("")}<p>Bộ kiểm tra hành vi chấm bài gốc. Biến thể cần đối chiếu tiêu chí và rubric.</p>${behindHTML()}${mistakesHTML()}${checklistHTML()}`;
+    return `<aside id="problem-study-content" class="studio-study-drawer" aria-label="Yêu cầu và học liệu" hidden><button class="btn secondary studio-drawer-close" data-action="problem-study" aria-expanded="true">Đóng học liệu · trở lại Studio</button>${study}</aside><section class="problem-work-area" id="problem-work-area"><div class="problem-work-toolbar"><button class="btn" data-action="problem-run">Chạy mã <kbd>Ctrl/⌘ ↵</kbd></button><button class="btn secondary" data-action="problem-check">Kiểm tra hành vi</button><button class="quiet" data-action="problem-study" aria-controls="problem-study-content" aria-expanded="false">Yêu cầu & học liệu</button><div class="studio-extra-actions"><button class="quiet" data-action="problem-reset">Đặt lại</button><button class="quiet" data-action="problem-solution">Tham khảo lời giải</button><button class="quiet" data-action="problem-stop">Dừng</button></div></div><div class="problem-work-options"><label><input type="checkbox" id="problem-compare" checked> So sánh với mẫu</label><label class="studio-resize-control">Vùng mã <input type="range" id="problem-width" min="35" max="60" value="46" aria-label="Tỷ lệ vùng mã"></label><label class="studio-preview-zoom">Xem <select id="problem-zoom" aria-label="Thu phóng kết quả và mẫu"><option value="0.65">65%</option><option value="0.8" selected>80%</option><option value="1">100%</option></select></label><span class="studio-size-controls"><button class="quiet" data-action="problem-font" data-delta="-1" aria-label="Giảm cỡ chữ mã">A−</button><span id="problem-font-size">14px</span><button class="quiet" data-action="problem-font" data-delta="1" aria-label="Tăng cỡ chữ mã">A+</button></span><button class="quiet" data-action="problem-fullscreen">Phóng to kết quả</button></div><div class="studio-mobile-panes" role="tablist" aria-label="Vùng Studio"><button role="tab" aria-selected="true" data-action="problem-pane" data-pane="code">Mã nguồn</button><button role="tab" aria-selected="false" data-action="problem-pane" data-pane="result">Kết quả</button><button role="tab" aria-selected="false" data-action="problem-pane" data-pane="reference" id="problem-reference-tab">Mẫu</button></div><div class="problem-workbench" id="problem-workbench" data-pane="code"><section class="problem-editor-panel" aria-label="Soạn mã nguồn"><div class="problem-file-tabs" role="tablist" aria-label="Tệp bài toán">${["js", "html", "css"].map((f) => `<button role="tab" aria-selected="${f === "js"}" data-action="problem-file" data-file="${f}">${f === "js" ? "script.js" : f === "html" ? "index.html" : "style.css"}</button>`).join("")}<button data-action="problem-format" class="quiet" title="Định dạng tệp · Shift+Alt+F">Định dạng</button></div><div id="problem-editor"></div><div class="problem-editor-footer"><span id="problem-editor-meta">JavaScript · thụt 2 dấu cách</span><button class="quiet" data-action="problem-copy-code">Sao chép</button><button class="quiet" data-action="problem-download">Tải ZIP</button></div></section><section class="problem-output-panel" aria-label="Kết quả và mẫu so sánh"><div class="problem-previews"><section class="studio-result-pane"><h3>Kết quả của bạn</h3><div id="problem-preview" class="problem-live-preview"></div></section><section id="problem-reference-box"><h3>Giao diện mẫu</h3><div id="problem-reference" class="problem-live-preview"></div></section></div></section></div><div class="studio-bottom-bar"><button class="quiet" data-action="problem-tools" aria-controls="problem-inspector" aria-expanded="false">DOM / Console / Sự kiện</button><span id="problem-save-state" role="status">Tự lưu trên thiết bị</span><span id="problem-run-state" role="status"></span></div><section class="problem-inspector" id="problem-inspector" hidden><div class="problem-inspector-tabs" role="tablist" aria-label="Công cụ bài toán">${[
       ["dom", "DOM trước / sau"],
       ["events", "Luồng sự kiện"],
       ["console", "Console"],
@@ -280,7 +303,7 @@ export function createProblemStudio({
       )
       .join(
         "",
-      )}</div><div id="problem-inspector-content"></div></div></section></div><div id="problem-test-feedback" role="status"></div></section><section class="problem-independent"><h2>Biến thể độc lập</h2>${lesson.challenges.map((c) => `<h3>${esc(c.title)}</h3><p>${esc(c.task)}</p><ul>${c.criteria.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`).join("")}<p>Bộ kiểm tra tự động dưới đây kiểm tra bài gốc. Biến thể được đánh giá theo tiêu chí và rubric, cần giảng viên kiểm tra thêm.</p></section>${behindHTML()}${mistakesHTML()}${checklistHTML()}`;
+      )}<button class="quiet studio-close-tools" data-action="problem-tools" aria-label="Đóng công cụ quan sát">Đóng ×</button></div><div id="problem-inspector-content" role="tabpanel" tabindex="0"></div></section><div id="problem-test-feedback" role="status"></div></section>`;
   }
   function initWorkbench() {
     const draft = readDraft(localStorage, lesson.id, mode);
@@ -290,6 +313,7 @@ export function createProblemStudio({
       draft?.files || baseFiles(),
       () => {
         revision++;
+        updateEditorMeta();
         tested = false;
         $("#problem-save-state").textContent = "Đang lưu…";
         $("#problem-test-feedback").innerHTML = "";
@@ -297,8 +321,14 @@ export function createProblemStudio({
         saveTimer = setTimeout(flushDraft, 450);
       },
       run,
-      { onTerm: term },
+      {
+        onTerm: term,
+        onFormat: () => $('[data-action="problem-format"]').click(),
+      },
     );
+    updateEditorMeta();
+    $("#problem-font-size").textContent =
+      document.body.style.getPropertyValue("--editor-font-size") || "14px";
     if (draft) $("#problem-save-state").textContent = "Đã khôi phục mã tự lưu";
     run();
     runReference();
@@ -390,8 +420,15 @@ export function createProblemStudio({
       storageData: lesson.storage ? {} : null,
     });
   }
+  function updateEditorMeta() {
+    if (!editor || !$("#problem-editor-meta")) return;
+    const language = editor.language;
+    $("#problem-editor-meta").textContent =
+      `${language === "js" ? "JavaScript" : language.toUpperCase()} · ${editor.get()[language].split("\n").length} dòng · thụt 2 dấu cách`;
+  }
   function selectFile(type) {
     editor?.select(type);
+    updateEditorMeta();
     $$(".problem-file-tabs [data-file]").forEach((b) =>
       b.setAttribute("aria-selected", String(b.dataset.file === type)),
     );
@@ -447,7 +484,7 @@ export function createProblemStudio({
         report.length === current.testCases.length &&
         report.every((r) => r.pass);
       $("#problem-test-feedback").innerHTML =
-        `<div class="feedback ${tested ? "good" : "bad"}"><h3>${tested ? "✓ Đã đạt các hành vi của bài gốc" : "Chưa đạt · kiểm tra theo SELECT → LISTEN → HANDLE"}</h3><ul>${report.map((r) => `<li>${r.pass ? "✓" : "×"} ${esc(r.name)}${r.error ? " — " + esc(r.error) : ""}</li>`).join("")}</ul><p>${tested ? "Đã lưu tiến độ" + (assisted ? " · có tham khảo lời giải." : ".") : "Đọc tiêu chí chưa đạt; dùng Console, DOM trước/sau và Luồng sự kiện để tìm bước gây lỗi."} Kiểm tra được chạy trong khung tạm, không đổi dữ liệu bài đang thao tác.</p><p>Hành vi CRUD và dữ liệu có thể kiểm chứng tự động; SELECT, LISTEN và cách tổ chức mã vẫn cần người học giải thích theo rubric.</p></div>`;
+        `<button class="quiet studio-close-feedback" data-action="problem-close-feedback" aria-label="Đóng kết quả kiểm tra">Đóng ×</button><div class="feedback ${tested ? "good" : "bad"}"><h3>${tested ? "✓ Đã đạt các hành vi của bài gốc" : "Chưa đạt · kiểm tra theo SELECT → LISTEN → HANDLE"}</h3><ul>${report.map((r) => `<li>${r.pass ? "✓" : "×"} ${esc(r.name)}${r.error ? " — " + esc(r.error) : ""}</li>`).join("")}</ul><p>${tested ? "Đã lưu tiến độ" + (assisted ? " · có tham khảo lời giải." : ".") : "Đọc tiêu chí chưa đạt; dùng Console, DOM trước/sau và Luồng sự kiện để tìm bước gây lỗi."} Kiểm tra được chạy trong khung tạm, không đổi dữ liệu bài đang thao tác.</p><p>Hành vi CRUD và dữ liệu có thể kiểm chứng tự động; SELECT, LISTEN và cách tổ chức mã vẫn cần người học giải thích theo rubric.</p></div>`;
       if (tested) markDone(current, assisted);
     } catch (error) {
       if (generation === epoch && version === revision)
@@ -516,7 +553,7 @@ export function createProblemStudio({
     const panel = $("#problem-teacher-panel");
     panel.hidden = !panel.hidden;
     if (panel.hidden) return;
-    panel.innerHTML = `<section class="problem-teacher"><h2>Công cụ giảng viên</h2><p>Hỗ trợ trình chiếu và soạn bài công khai; không có tài khoản quản trị hay kho bài nộp riêng.</p><div class="button-row"><button class="btn secondary" data-action="problem-present">Bật/tắt trình chiếu</button><button class="quiet" data-action="problem-big-code">Phóng to mã</button><a href="#bai-toan/${lesson.id}/guided">HTML & JS song song / từng STEP</a><a href="#bai-toan/${lesson.id}/challenge">Chỉ yêu cầu, ẩn lời giải</a><button class="quiet" data-action="problem-download-starter">Xuất starter ZIP</button><button class="quiet" data-action="problem-download-solution">Xuất mã hoàn chỉnh ZIP</button><button class="quiet" data-action="problem-print">Xuất đề dạng in</button><button class="quiet" data-action="problem-rubric">Xuất rubric CSV</button><button class="quiet" data-action="problem-share">Sao chép liên kết</button></div><ol>${lesson.teacherNotes.sequence.map((s) => `<li>${esc(s)}</li>`).join("")}</ol><h3>Câu hỏi thảo luận</h3><ul>${lesson.teacherNotes.questions.map((s) => `<li>${esc(s)}</li>`).join("")}</ul><p><b>Mở rộng:</b> ${esc(lesson.teacherNotes.extension)}</p>${table(
+    panel.innerHTML = `<section class="problem-teacher"><button class="quiet" data-action="problem-teacher">Đóng công cụ giảng viên ×</button><h2>Công cụ giảng viên</h2><p>Hỗ trợ trình chiếu và soạn bài công khai; không có tài khoản quản trị hay kho bài nộp riêng.</p><div class="button-row"><button class="btn secondary" data-action="problem-present">Bật/tắt trình chiếu</button><button class="quiet" data-action="problem-big-code">Phóng to mã</button><a href="#bai-toan/${lesson.id}/guided">HTML & JS song song / từng STEP</a><a href="#bai-toan/${lesson.id}/challenge">Chỉ yêu cầu, ẩn lời giải</a><button class="quiet" data-action="problem-download-starter">Xuất starter ZIP</button><button class="quiet" data-action="problem-download-solution">Xuất mã hoàn chỉnh ZIP</button><button class="quiet" data-action="problem-print">Xuất đề dạng in</button><button class="quiet" data-action="problem-rubric">Xuất rubric CSV</button><button class="quiet" data-action="problem-share">Sao chép liên kết</button></div><ol>${lesson.teacherNotes.sequence.map((s) => `<li>${esc(s)}</li>`).join("")}</ol><h3>Câu hỏi thảo luận</h3><ul>${lesson.teacherNotes.questions.map((s) => `<li>${esc(s)}</li>`).join("")}</ul><p><b>Mở rộng:</b> ${esc(lesson.teacherNotes.extension)}</p>${table(
       ["Tiêu chí", "Điểm", "Cách đánh giá"],
       lesson.assessmentRubric.map((r) => [
         esc(r.criterion),
@@ -548,7 +585,44 @@ export function createProblemStudio({
   async function click(button) {
     const action = button.dataset.action;
     if (!action?.startsWith("problem-")) return false;
-    if (action === "problem-run") run();
+    if (action === "problem-study") {
+      const panel = $("#problem-study-content");
+      panel.hidden = !panel.hidden;
+      $$('[data-action="problem-study"]').forEach((b) =>
+        b.setAttribute("aria-expanded", String(!panel.hidden)),
+      );
+      if (!panel.hidden) panel.querySelector("button").focus();
+      else $('[aria-controls="problem-study-content"]').focus();
+    } else if (action === "problem-tools") {
+      const panel = $("#problem-inspector");
+      panel.hidden = !panel.hidden;
+      $('[aria-controls="problem-inspector"]').setAttribute(
+        "aria-expanded",
+        String(!panel.hidden),
+      );
+      if (!panel.hidden) paintInspector();
+      if (!panel.hidden)
+        panel.querySelector('[role="tab"][aria-selected="true"]')?.focus();
+      else $('[aria-controls="problem-inspector"]').focus();
+    } else if (action === "problem-close-feedback")
+      $("#problem-test-feedback").innerHTML = "";
+    else if (action === "problem-font") {
+      const size = Math.max(
+        11,
+        Math.min(
+          22,
+          Number($("#problem-font-size").textContent.replace("px", "")) +
+            Number(button.dataset.delta),
+        ),
+      );
+      document.body.style.setProperty("--editor-font-size", size + "px");
+      $("#problem-font-size").textContent = size + "px";
+    } else if (action === "problem-pane") {
+      $("#problem-workbench").dataset.pane = button.dataset.pane;
+      $$(".studio-mobile-panes [data-pane]").forEach((b) =>
+        b.setAttribute("aria-selected", String(b === button)),
+      );
+    } else if (action === "problem-run") run();
     else if (action === "problem-check") check();
     else if (action === "problem-stop") {
       preview?.stop();
@@ -726,7 +800,7 @@ export function createProblemStudio({
           selected,
         );
         if (version === revision && generation === epoch) {
-          editor.set(selected, result.trimEnd());
+          editor.replace(selected, result.trimEnd());
           revision++;
           flushDraft();
           toast("Đã định dạng tệp.");
@@ -785,8 +859,23 @@ export function createProblemStudio({
     input(target);
     if (target.id === "problem-picker")
       location.hash = "#bai-toan/" + target.value + "/" + mode;
+    if (target.id === "problem-zoom")
+      $("#problem-workbench").style.setProperty(
+        "--preview-scale",
+        target.value,
+      );
     if (target.id === "problem-compare") {
       $("#problem-reference-box").hidden = !target.checked;
+      $("#problem-workbench").classList.toggle(
+        "studio-single-preview",
+        !target.checked,
+      );
+      $("#problem-reference-tab").disabled = !target.checked;
+      if (
+        !target.checked &&
+        $("#problem-workbench").dataset.pane === "reference"
+      )
+        $('[data-action="problem-pane"][data-pane="result"]').click();
       if (target.checked) runReference();
       else reference?.stop();
     }

@@ -11,15 +11,23 @@
 <section class="lesson-app" aria-label="Kanban Board">
   <h2>Kanban Board</h2>
   <div class="editor-fields">
-  <label for="entry-name">Tên công việc</label>
-  <input id="entry-name" type="text" value="">
-  <label for="entry-stage">Cột</label>
-  <select id="entry-stage"><option value="todo">Chờ làm</option><option value="doing">Đang làm</option><option value="done">Hoàn tất</option></select>
+    <label for="entry-name">Tên công việc</label>
+    <input id="entry-name" type="text" value="" />
+    <label for="entry-stage">Cột</label>
+    <select id="entry-stage">
+      <option value="todo">Chờ làm</option>
+      <option value="doing">Đang làm</option>
+      <option value="done">Hoàn tất</option>
+    </select>
   </div>
   <button id="save" type="button">Thêm</button>
   <button id="cancel" type="button">Hủy sửa</button>
   <p id="message" role="status" aria-live="polite"></p>
-  <div class="kanban-headings" aria-hidden="true"><b>Chờ làm</b><b>Đang làm</b><b>Hoàn tất</b></div>
+  <div class="kanban-headings" aria-hidden="true">
+    <b>Chờ làm</b>
+    <b>Đang làm</b>
+    <b>Hoàn tất</b>
+  </div>
   <output id="summary" aria-live="polite"></output>
   <section id="list" aria-label="Các bản ghi"></section>
 </section>

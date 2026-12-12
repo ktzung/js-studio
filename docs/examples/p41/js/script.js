@@ -22,22 +22,46 @@ refreshSummary();
 
 // STEP 3: HANDLE — kiểm tra trước, thay đúng mục, rồi tính lại phần dẫn xuất.
 function readInput() {
-  return {name: nameInput.value.trim(), done: Number(doneInput.value), total: Number(totalInput.value)};
+  return {
+    name: nameInput.value.trim(),
+    done: Number(doneInput.value),
+    total: Number(totalInput.value),
+  };
 }
 function readCard(card) {
-  return {name: card.dataset.name, done: Number(card.dataset.done), total: Number(card.dataset.total)};
+  return {
+    name: card.dataset.name,
+    done: Number(card.dataset.done),
+    total: Number(card.dataset.total),
+  };
 }
 function validate(data) {
-  if (!data.name) return "Không hợp lệ: tên môn / khóa học không được để trống.";
-  if (!Number.isFinite(data.total) || data.total <= 0) return "Không hợp lệ: total phải lớn hơn 0.";  if (!Number.isFinite(data.done) || data.done < 0) return "Không hợp lệ: done không được âm.";
-  if (!Number.isInteger(data.done) || !Number.isInteger(data.total) || data.done > data.total) return "Không hợp lệ: số bài nguyên và đã xong không vượt tổng.";
+  if (!data.name)
+    return "Không hợp lệ: tên môn / khóa học không được để trống.";
+  if (!Number.isFinite(data.total) || data.total <= 0)
+    return "Không hợp lệ: total phải lớn hơn 0.";
+  if (!Number.isFinite(data.done) || data.done < 0)
+    return "Không hợp lệ: done không được âm.";
+  if (
+    !Number.isInteger(data.done) ||
+    !Number.isInteger(data.total) ||
+    data.done > data.total
+  )
+    return "Không hợp lệ: số bài nguyên và đã xong không vượt tổng.";
   return "";
 }
 function saveRecord() {
   const data = readInput();
   const error = validate(data);
-  if (error) { message.textContent = error; return; }
-  let card = editingId ? Array.from(list.children).find(function(node) { return node.dataset.recordId === editingId; }) : null;
+  if (error) {
+    message.textContent = error;
+    return;
+  }
+  let card = editingId
+    ? Array.from(list.children).find(function (node) {
+        return node.dataset.recordId === editingId;
+      })
+    : null;
   if (!card) {
     card = document.createElement("article");
     card.className = "record card";
@@ -70,14 +94,22 @@ function writeCard(card, data) {
   card.dataset.done = String(data.done);
   card.dataset.total = String(data.total);
   card.querySelector(".record-title").textContent = data.name;
-  card.querySelector(".record-detail").textContent = data.done + "/" + data.total + " bài · " + Math.round(data.done / data.total * 100) + "%";
-
+  card.querySelector(".record-detail").textContent =
+    data.done +
+    "/" +
+    data.total +
+    " bài · " +
+    Math.round((data.done / data.total) * 100) +
+    "%";
 }
 function handleRecordAction(event) {
   const button = event.target.closest("button[data-action]");
   if (!button || !list.contains(button)) return;
   const card = button.closest(".record");
-  if (button.dataset.action === "edit") { beginEdit(card); return; }
+  if (button.dataset.action === "edit") {
+    beginEdit(card);
+    return;
+  }
   if (button.dataset.action === "delete") {
     if (editingId === card.dataset.recordId) resetEditor();
     card.remove();
@@ -85,7 +117,6 @@ function handleRecordAction(event) {
     refreshSummary();
     return;
   }
-
 }
 function beginEdit(card) {
   editingId = card.dataset.recordId;
@@ -105,8 +136,18 @@ function resetEditor() {
 }
 function refreshSummary() {
   const records = Array.from(list.children).map(readCard);
-  const done = records.reduce(function(sum, item) { return sum + item.done; }, 0);
-  const total = records.reduce(function(sum, item) { return sum + item.total; }, 0);
-  summary.textContent = "Chung: " + done + "/" + total + " bài · " + (total ? Math.round(done / total * 100) : 0) + "%";
+  const done = records.reduce(function (sum, item) {
+    return sum + item.done;
+  }, 0);
+  const total = records.reduce(function (sum, item) {
+    return sum + item.total;
+  }, 0);
+  summary.textContent =
+    "Chung: " +
+    done +
+    "/" +
+    total +
+    " bài · " +
+    (total ? Math.round((done / total) * 100) : 0) +
+    "%";
 }
-

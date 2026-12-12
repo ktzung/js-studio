@@ -22,22 +22,47 @@ refreshSummary();
 
 // STEP 3: HANDLE — kiểm tra trước, thay đúng mục, rồi tính lại phần dẫn xuất.
 function readInput() {
-  return {name: nameInput.value.trim(), technologies: technologiesInput.value.trim(), url: urlInput.value.trim()};
+  return {
+    name: nameInput.value.trim(),
+    technologies: technologiesInput.value.trim(),
+    url: urlInput.value.trim(),
+  };
 }
 function readCard(card) {
-  return {name: card.dataset.name, technologies: card.dataset.technologies, url: card.dataset.url};
+  return {
+    name: card.dataset.name,
+    technologies: card.dataset.technologies,
+    url: card.dataset.url,
+  };
 }
 function validate(data) {
   if (!data.name) return "Không hợp lệ: tên dự án không được để trống.";
-  if (!data.technologies.split(",").some(function(item) { return item.trim(); })) return "Không hợp lệ: cần công nghệ.";
-  try { if (!["http:", "https:"].includes(new URL(data.url).protocol)) return "Không hợp lệ: chỉ nhận HTTP(S)."; } catch (error) { return "Không hợp lệ: URL dự án."; }
+  if (
+    !data.technologies.split(",").some(function (item) {
+      return item.trim();
+    })
+  )
+    return "Không hợp lệ: cần công nghệ.";
+  try {
+    if (!["http:", "https:"].includes(new URL(data.url).protocol))
+      return "Không hợp lệ: chỉ nhận HTTP(S).";
+  } catch (error) {
+    return "Không hợp lệ: URL dự án.";
+  }
   return "";
 }
 function saveRecord() {
   const data = readInput();
   const error = validate(data);
-  if (error) { message.textContent = error; return; }
-  let card = editingId ? Array.from(list.children).find(function(node) { return node.dataset.recordId === editingId; }) : null;
+  if (error) {
+    message.textContent = error;
+    return;
+  }
+  let card = editingId
+    ? Array.from(list.children).find(function (node) {
+        return node.dataset.recordId === editingId;
+      })
+    : null;
   if (!card) {
     card = document.createElement("article");
     card.className = "record card";
@@ -47,7 +72,11 @@ function saveRecord() {
     const detail = document.createElement("p");
     detail.className = "record-detail";
     card.append(heading, detail);
-    const link = document.createElement("a"); link.className = "project-link"; link.target = "_blank"; link.rel = "noopener noreferrer"; card.append(link);
+    const link = document.createElement("a");
+    link.className = "project-link";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    card.append(link);
     addButton(card, "edit", "Sửa");
     addButton(card, "delete", "Xóa");
 
@@ -70,14 +99,20 @@ function writeCard(card, data) {
   card.dataset.technologies = String(data.technologies);
   card.dataset.url = String(data.url);
   card.querySelector(".record-title").textContent = data.name;
-  card.querySelector(".record-detail").textContent = "Công nghệ: " + data.technologies;
-  const link = card.querySelector(".project-link"); link.href = data.url; link.textContent = "Xem dự án " + data.name;
+  card.querySelector(".record-detail").textContent =
+    "Công nghệ: " + data.technologies;
+  const link = card.querySelector(".project-link");
+  link.href = data.url;
+  link.textContent = "Xem dự án " + data.name;
 }
 function handleRecordAction(event) {
   const button = event.target.closest("button[data-action]");
   if (!button || !list.contains(button)) return;
   const card = button.closest(".record");
-  if (button.dataset.action === "edit") { beginEdit(card); return; }
+  if (button.dataset.action === "edit") {
+    beginEdit(card);
+    return;
+  }
   if (button.dataset.action === "delete") {
     if (editingId === card.dataset.recordId) resetEditor();
     card.remove();
@@ -85,7 +120,6 @@ function handleRecordAction(event) {
     refreshSummary();
     return;
   }
-
 }
 function beginEdit(card) {
   editingId = card.dataset.recordId;
@@ -106,8 +140,12 @@ function resetEditor() {
 function refreshSummary() {
   const records = Array.from(list.children).map(readCard);
   const skills = new Set();
-  records.forEach(function(item) { item.technologies.split(",").forEach(function(skill) { if (skill.trim()) skills.add(skill.trim()); }); });
+  records.forEach(function (item) {
+    item.technologies.split(",").forEach(function (skill) {
+      if (skill.trim()) skills.add(skill.trim());
+    });
+  });
   skillsOutput.textContent = "Kỹ năng: " + Array.from(skills).sort().join(", ");
-  summary.textContent = "Dự án: " + records.length + " · Kỹ năng duy nhất: " + skills.size;
+  summary.textContent =
+    "Dự án: " + records.length + " · Kỹ năng duy nhất: " + skills.size;
 }
-

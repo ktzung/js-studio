@@ -1,5 +1,6 @@
 import { PROBLEMS } from "../web/problems/index.js";
 import { sourceFiles } from "../src/source-export.js";
+import { formatLesson } from "../src/formatter.js";
 import { launch } from "../src/runner.js";
 
 // Fetch the *built* standalone project files, not the live learner editor.
@@ -30,7 +31,7 @@ for (const lesson of lessons) {
   let run;
   try {
     const base = new URL(`./examples/${lesson.id}/`, location.href);
-    const expected = sourceFiles(lesson),
+    const expected = sourceFiles(await formatLesson(lesson)),
       fetched = {};
     for (const name of Object.keys(expected)) {
       const url = new URL(name, base);

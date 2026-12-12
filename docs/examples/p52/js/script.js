@@ -22,21 +22,39 @@ refreshSummary();
 
 // STEP 3: HANDLE — kiểm tra trước, thay đúng mục, rồi tính lại phần dẫn xuất.
 function readInput() {
-  return {name: nameInput.value.trim(), value: Number(valueInput.value), target: Number(targetInput.value)};
+  return {
+    name: nameInput.value.trim(),
+    value: Number(valueInput.value),
+    target: Number(targetInput.value),
+  };
 }
 function readCard(card) {
-  return {name: card.dataset.name, value: Number(card.dataset.value), target: Number(card.dataset.target)};
+  return {
+    name: card.dataset.name,
+    value: Number(card.dataset.value),
+    target: Number(card.dataset.target),
+  };
 }
 function validate(data) {
   if (!data.name) return "Không hợp lệ: tên chỉ số không được để trống.";
-  if (!Number.isFinite(data.value) || data.value < 0) return "Không hợp lệ: value không được âm.";  if (!Number.isFinite(data.target) || data.target <= 0) return "Không hợp lệ: target phải lớn hơn 0.";
+  if (!Number.isFinite(data.value) || data.value < 0)
+    return "Không hợp lệ: value không được âm.";
+  if (!Number.isFinite(data.target) || data.target <= 0)
+    return "Không hợp lệ: target phải lớn hơn 0.";
   return "";
 }
 function saveRecord() {
   const data = readInput();
   const error = validate(data);
-  if (error) { message.textContent = error; return; }
-  let card = editingId ? Array.from(list.children).find(function(node) { return node.dataset.recordId === editingId; }) : null;
+  if (error) {
+    message.textContent = error;
+    return;
+  }
+  let card = editingId
+    ? Array.from(list.children).find(function (node) {
+        return node.dataset.recordId === editingId;
+      })
+    : null;
   if (!card) {
     card = document.createElement("article");
     card.className = "record card";
@@ -46,7 +64,11 @@ function saveRecord() {
     const detail = document.createElement("p");
     detail.className = "record-detail";
     card.append(heading, detail);
-    const progress = document.createElement("progress"); progress.className = "widget-progress"; progress.max = 100; progress.setAttribute("aria-label", "Tiến độ chỉ số"); card.append(progress);
+    const progress = document.createElement("progress");
+    progress.className = "widget-progress";
+    progress.max = 100;
+    progress.setAttribute("aria-label", "Tiến độ chỉ số");
+    card.append(progress);
     addButton(card, "edit", "Sửa");
     addButton(card, "delete", "Xóa");
 
@@ -69,14 +91,26 @@ function writeCard(card, data) {
   card.dataset.value = String(data.value);
   card.dataset.target = String(data.target);
   card.querySelector(".record-title").textContent = data.name;
-  card.querySelector(".record-detail").textContent = data.value + "/" + data.target + " · " + Math.round(data.value / data.target * 100) + "%";
-  card.querySelector(".widget-progress").value = Math.min(100, Math.round(data.value / data.target * 100));
+  card.querySelector(".record-detail").textContent =
+    data.value +
+    "/" +
+    data.target +
+    " · " +
+    Math.round((data.value / data.target) * 100) +
+    "%";
+  card.querySelector(".widget-progress").value = Math.min(
+    100,
+    Math.round((data.value / data.target) * 100),
+  );
 }
 function handleRecordAction(event) {
   const button = event.target.closest("button[data-action]");
   if (!button || !list.contains(button)) return;
   const card = button.closest(".record");
-  if (button.dataset.action === "edit") { beginEdit(card); return; }
+  if (button.dataset.action === "edit") {
+    beginEdit(card);
+    return;
+  }
   if (button.dataset.action === "delete") {
     if (editingId === card.dataset.recordId) resetEditor();
     card.remove();
@@ -84,7 +118,6 @@ function handleRecordAction(event) {
     refreshSummary();
     return;
   }
-
 }
 function beginEdit(card) {
   editingId = card.dataset.recordId;
@@ -106,4 +139,3 @@ function refreshSummary() {
   const records = Array.from(list.children).map(readCard);
   summary.textContent = "Widgets: " + records.length;
 }
-

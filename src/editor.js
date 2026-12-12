@@ -1,7 +1,7 @@
 import { basicSetup } from "codemirror";
 import { EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
-import { indentWithTab } from "@codemirror/commands";
+import { indentWithTab, isolateHistory } from "@codemirror/commands";
 import { javascript, javascriptLanguage } from "@codemirror/lang-javascript";
 import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
@@ -60,7 +60,7 @@ const theme = EditorView.theme(
       height: "100%",
       background: "#182633",
       color: "#e4edf6",
-      fontSize: "14px",
+      fontSize: "var(--editor-font-size, 14px)",
     },
     ".cm-content": {
       fontFamily: "var(--mono)",
@@ -96,7 +96,7 @@ export function createEditor(
   files,
   onChange,
   onRun,
-  { readOnly = false, onTerm = null } = {},
+  { readOnly = false, onTerm = null, onFormat = null } = {},
 ) {
   let language = "js",
     states = {},
@@ -121,6 +121,14 @@ export function createEditor(
         }),
         keymap.of([
           indentWithTab,
+          {
+            key: "Alt-Shift-f",
+            run: () => {
+              if (!onFormat) return false;
+              onFormat();
+              return true;
+            },
+          },
           {
             key: "Mod-Enter",
             run: () => {
@@ -183,6 +191,22 @@ export function createEditor(
         sync = false;
       }
       onChange(type, text);
+    },
+    replace(type, text) {
+      if (type === language) {
+        const anchor = Math.min(view.state.selection.main.anchor, text.length);
+        view.dispatch({
+          changes: { from: 0, to: view.state.doc.length, insert: text },
+          selection: { anchor },
+          annotations: isolateHistory.of("full"),
+        });
+      } else {
+        states[type] = states[type].update({
+          changes: { from: 0, to: states[type].doc.length, insert: text },
+          annotations: isolateHistory.of("full"),
+        }).state;
+        onChange(type, text);
+      }
     },
     get language() {
       return language;

@@ -316,7 +316,7 @@ export function createFoundationsReader({
       formatter ??= await import("./formatter.js");
       const result = await formatter.formatCode(source, "js");
       if (epoch === generation && version === revision) {
-        editor.set("js", result.trimEnd());
+        editor.replace("js", result.trimEnd());
         toast("Đã định dạng ví dụ JavaScript.");
       }
     } catch {

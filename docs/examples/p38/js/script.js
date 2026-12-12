@@ -21,10 +21,14 @@ refreshSummary();
 
 // STEP 3: HANDLE — kiểm tra trước, thay đúng mục, rồi tính lại phần dẫn xuất.
 function readInput() {
-  return {name: nameInput.value.trim(), goal: goalInput.value.trim()};
+  return { name: nameInput.value.trim(), goal: goalInput.value.trim() };
 }
 function readCard(card) {
-  return {name: card.dataset.name, goal: card.dataset.goal, done: card.dataset.done === "true"};
+  return {
+    name: card.dataset.name,
+    goal: card.dataset.goal,
+    done: card.dataset.done === "true",
+  };
 }
 function validate(data) {
   if (!data.name) return "Không hợp lệ: tên thói quen không được để trống.";
@@ -34,8 +38,15 @@ function validate(data) {
 function saveRecord() {
   const data = readInput();
   const error = validate(data);
-  if (error) { message.textContent = error; return; }
-  let card = editingId ? Array.from(list.children).find(function(node) { return node.dataset.recordId === editingId; }) : null;
+  if (error) {
+    message.textContent = error;
+    return;
+  }
+  let card = editingId
+    ? Array.from(list.children).find(function (node) {
+        return node.dataset.recordId === editingId;
+      })
+    : null;
   if (!card) {
     card = document.createElement("article");
     card.className = "record card";
@@ -48,7 +59,7 @@ function saveRecord() {
     card.dataset.done = "false";
     addButton(card, "edit", "Sửa");
     addButton(card, "delete", "Xóa");
-  addButton(card, "toggle", "Đánh dấu / Bỏ đánh dấu");
+    addButton(card, "toggle", "Đánh dấu / Bỏ đánh dấu");
     list.append(card);
   }
   writeCard(card, data);
@@ -67,14 +78,19 @@ function writeCard(card, data) {
   card.dataset.name = String(data.name);
   card.dataset.goal = String(data.goal);
   card.querySelector(".record-title").textContent = data.name;
-  card.querySelector(".record-detail").textContent = data.goal + (card.dataset.done === "true" ? " · Hoàn thành" : " · Chưa xong");
+  card.querySelector(".record-detail").textContent =
+    data.goal +
+    (card.dataset.done === "true" ? " · Hoàn thành" : " · Chưa xong");
   card.classList.toggle("done", card.dataset.done === "true");
 }
 function handleRecordAction(event) {
   const button = event.target.closest("button[data-action]");
   if (!button || !list.contains(button)) return;
   const card = button.closest(".record");
-  if (button.dataset.action === "edit") { beginEdit(card); return; }
+  if (button.dataset.action === "edit") {
+    beginEdit(card);
+    return;
+  }
   if (button.dataset.action === "delete") {
     if (editingId === card.dataset.recordId) resetEditor();
     card.remove();
@@ -104,7 +120,8 @@ function resetEditor() {
 }
 function refreshSummary() {
   const records = Array.from(list.children).map(readCard);
-  const done = records.filter(function(item) { return item.done; }).length;
+  const done = records.filter(function (item) {
+    return item.done;
+  }).length;
   summary.textContent = "Hoàn thành: " + done + "/" + records.length;
 }
-

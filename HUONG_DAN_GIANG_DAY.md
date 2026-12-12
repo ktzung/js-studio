@@ -52,6 +52,14 @@ Sau bài một ghi chú, chuyển [p21 To-do List](https://ktzung.github.io/js-s
 
 Không chỉ thử tên khác trên cùng một danh sách. Ví dụ: tín chỉ có tổng và miền nguyên hợp lệ; từ vựng có chống trùng và hiện nghĩa; FAQ có `aria-controls` và vùng trả lời riêng; liên kết có chính sách đích được phép.
 
+## Bố trí màn hình khi thực hành
+
+Mở Practice hoặc Challenge để giữ mã nguồn, kết quả chạy và giao diện mẫu cạnh nhau trên máy tính. Kéo thanh tỷ lệ nếu cần thêm chỗ cho mã; chọn 65/80/100% để thu/phóng đồng thời hai preview. Nút A−/A+ điều chỉnh cỡ chữ. Trên điện thoại, dùng ba tab Mã nguồn/Kết quả/Mẫu ở cùng vị trí.
+
+JS, HTML và CSS nằm trong cùng cửa sổ soạn thảo, chuyển bằng tab. Mã mẫu được xuống dòng và thụt 2 dấu cách trước khi mở. Mã nháp của người học không tự bị định dạng lại: bấm **Định dạng** hoặc **Shift + Alt + F** khi muốn làm đẹp mã; **Ctrl/Cmd + Z** hoàn tác được thao tác này.
+
+Mở **Yêu cầu & học liệu** để xem đề và hướng dẫn. Mở công cụ DOM/Console/sự kiện để quan sát khi cần, đóng bằng nút hoặc Escape để trả lại không gian thực hành. Nội dung dài cuộn trong vùng mã hoặc preview, thay vì buộc cuộn cả trang qua lại giữa ba vùng.
+
 ## Đọc các công cụ quan sát
 
 - **Cây DOM:** dùng để xem phần tử, thuộc tính, cha–con và trạng thái trước/sau. Xóa dữ liệu cần kiểm tra nút có thật sự bị gỡ hay chỉ ẩn/rỗng.

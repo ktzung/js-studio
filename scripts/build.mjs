@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { build } from "esbuild";
 import { PROBLEMS } from "../web/problems/index.js";
 import { sourceFiles, zipSource } from "../src/source-export.js";
+import { formatLesson } from "../src/formatter.js";
 const root = path.resolve(import.meta.dirname, ".."),
   output = path.join(root, "docs");
 fs.rmSync(output, { recursive: true, force: true });
@@ -17,12 +18,37 @@ for (const name of [
   "styles.css",
   "foundations.css",
   "problems.css",
+  "studio.css",
   "icon.svg",
   "deployment.md",
 ])
   fs.copyFileSync(path.join(root, "web", name), path.join(output, name));
 await build({
+  entryPoints: [path.join(root, "src/formatter.js")],
+  bundle: true,
+  minify: true,
+  format: "esm",
+  target: "es2022",
+  outfile: path.join(output, "formatter.js"),
+  legalComments: "eof",
+});
+const formatterVersion = createHash("sha256")
+  .update(fs.readFileSync(path.join(output, "formatter.js")))
+  .digest("hex")
+  .slice(0, 12);
+await build({
   entryPoints: [path.join(root, "web/app.js")],
+  plugins: [
+    {
+      name: "version-formatter",
+      setup(builder) {
+        builder.onResolve({ filter: /^\.\/formatter\.js$/ }, () => ({
+          path: "./formatter.js?v=" + formatterVersion,
+          external: true,
+        }));
+      },
+    },
+  ],
   bundle: true,
   minify: true,
   format: "esm",
@@ -37,6 +63,7 @@ for (const asset of [
   "styles.css",
   "foundations.css",
   "problems.css",
+  "studio.css",
 ]) {
   const version = createHash("sha256")
     .update(fs.readFileSync(path.join(output, asset)))
@@ -51,15 +78,6 @@ for (const asset of [
   );
 }
 fs.writeFileSync(path.join(output, "index.html"), indexHTML);
-await build({
-  entryPoints: [path.join(root, "src/formatter.js")],
-  bundle: true,
-  minify: true,
-  format: "esm",
-  target: "es2022",
-  outfile: path.join(output, "formatter.js"),
-  legalComments: "eof",
-});
 await build({
   entryPoints: [path.join(root, "qa/browser.js")],
   bundle: true,
@@ -108,7 +126,8 @@ fs.writeFileSync(
   path.join(output, "qa-exports.html"),
   '<!doctype html><html lang="vi"><meta charset="utf-8"><title>JS Studio · Kiểm chứng bản xuất</title><h1>Kiểm chứng mã nguồn độc lập</h1><p id="status">Đang chạy…</p><pre id="issues"></pre><script type="module" src="qa-exports.js"></script></html>',
 );
-for (const lesson of PROBLEMS) {
+for (const original of PROBLEMS) {
+  const lesson = await formatLesson(original);
   const folder = path.join(output, "examples", lesson.id),
     files = sourceFiles(lesson);
   for (const [name, content] of Object.entries(files)) {

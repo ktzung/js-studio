@@ -39,7 +39,9 @@ Lối vào mặc định là `#bai-toan`. Phương pháp dùng nhất quán tron
 
 ## Công cụ học và dạy
 
-- Trình soạn thảo chung ba tab JS/HTML/CSS, tô cú pháp, thụt khối, định dạng, sao chép, chạy/đặt lại, tự lưu và tải ZIP. Bản mẫu tương tác đặt cạnh kết quả, có điều chỉnh tỷ lệ vùng mã và phóng to kết quả.
+- Practice/Challenge dùng bàn làm việc vừa chiều cao màn hình: mã nguồn, kết quả và mẫu tương tác cùng hiện trên máy tính. Có thanh chỉnh tỷ lệ vùng mã, cỡ chữ và thu/phóng hai preview đồng bộ (65/80/100%). Điện thoại chuyển tab Mã nguồn/Kết quả/Mẫu tại cùng vị trí.
+- Trình soạn thảo chung ba tab JS/HTML/CSS, tô cú pháp, số dòng, gấp khối, sao chép, chạy/đặt lại, tự lưu và tải ZIP. Mã mẫu và bản nguồn tải xuống được xuống dòng, thụt 2 dấu cách, chiều dòng mục tiêu 80 ký tự. Nháp đã lưu giữ nguyên; dùng **Định dạng** hoặc **Shift + Alt + F**, rồi Undo nếu cần.
+- Yêu cầu, học liệu, Console, cây DOM và nhật ký sự kiện mở theo nút khi cần; không chiếm chỗ của ba vùng làm việc mặc định.
 - Cây DOM thật, thay đổi trước/sau, Console và nhật ký sự kiện. Với tracing được hỗ trợ, quan sát truy vấn, đăng ký listener, tên handler và mutation. Phát từng STEP là hướng dẫn sư phạm của bài mẫu; đây không phải debugger từng dòng cho mọi mã tự viết.
 - Từ điển ngữ cảnh **100 mục**, có định nghĩa, phát âm tham khảo, cú pháp, tham số/giá trị trả về, ví dụ, STEP và vai trò trong bài. Trong editor dùng **Alt + click** từ khóa; click thường vẫn để đặt con trỏ/sửa mã. Có nút thuật ngữ và trang từ điển để dùng bằng bàn phím, không phụ thuộc hover.
 - Debugging Lab **16 tình huống**: 14 biến thể JavaScript lỗi có chạy/kiểm tra và 2 tình huống chẩn đoán tích hợp HTML. Hai tình huống HTML không được trình bày như đang mô phỏng một tải script thật.

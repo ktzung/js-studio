@@ -23,10 +23,15 @@ refreshSummary();
 
 // STEP 3: HANDLE — kiểm tra trước, thay đúng mục, rồi tính lại phần dẫn xuất.
 function readInput() {
-  return {name: nameInput.value.trim(), body: bodyInput.value.trim()};
+  return { name: nameInput.value.trim(), body: bodyInput.value.trim() };
 }
 function readCard(card) {
-  return {name: card.dataset.name, body: card.dataset.body, published: card.dataset.published === "true", recordId: card.dataset.recordId};
+  return {
+    name: card.dataset.name,
+    body: card.dataset.body,
+    published: card.dataset.published === "true",
+    recordId: card.dataset.recordId,
+  };
 }
 function validate(data) {
   if (!data.name) return "Không hợp lệ: tiêu đề bài không được để trống.";
@@ -36,8 +41,15 @@ function validate(data) {
 function saveRecord() {
   const data = readInput();
   const error = validate(data);
-  if (error) { message.textContent = error; return; }
-  let card = editingId ? Array.from(list.children).find(function(node) { return node.dataset.recordId === editingId; }) : null;
+  if (error) {
+    message.textContent = error;
+    return;
+  }
+  let card = editingId
+    ? Array.from(list.children).find(function (node) {
+        return node.dataset.recordId === editingId;
+      })
+    : null;
   if (!card) {
     card = document.createElement("article");
     card.className = "record card";
@@ -50,8 +62,8 @@ function saveRecord() {
     card.dataset.published = "false";
     addButton(card, "edit", "Sửa");
     addButton(card, "delete", "Xóa");
-  addButton(card, "publish", "Đổi Nháp / Xuất bản");
-  addButton(card, "preview", "Xem trước bài này");
+    addButton(card, "publish", "Đổi Nháp / Xuất bản");
+    addButton(card, "preview", "Xem trước bài này");
     list.append(card);
   }
   writeCard(card, data);
@@ -70,14 +82,20 @@ function writeCard(card, data) {
   card.dataset.name = String(data.name);
   card.dataset.body = String(data.body);
   card.querySelector(".record-title").textContent = data.name;
-  card.querySelector(".record-detail").textContent = (card.dataset.published === "true" ? "Đã xuất bản" : "Bản nháp") + " · " + data.body.length + " ký tự";
-
+  card.querySelector(".record-detail").textContent =
+    (card.dataset.published === "true" ? "Đã xuất bản" : "Bản nháp") +
+    " · " +
+    data.body.length +
+    " ký tự";
 }
 function handleRecordAction(event) {
   const button = event.target.closest("button[data-action]");
   if (!button || !list.contains(button)) return;
   const card = button.closest(".record");
-  if (button.dataset.action === "edit") { beginEdit(card); return; }
+  if (button.dataset.action === "edit") {
+    beginEdit(card);
+    return;
+  }
   if (button.dataset.action === "delete") {
     if (editingId === card.dataset.recordId) resetEditor();
     card.remove();
@@ -85,8 +103,15 @@ function handleRecordAction(event) {
     refreshSummary();
     return;
   }
-  if (button.dataset.action === "publish") { card.dataset.published = String(card.dataset.published !== "true"); writeCard(card, readCard(card)); refreshSummary(); }
-  if (button.dataset.action === "preview") { postPreview.dataset.recordId = card.dataset.recordId; refreshSummary(); }
+  if (button.dataset.action === "publish") {
+    card.dataset.published = String(card.dataset.published !== "true");
+    writeCard(card, readCard(card));
+    refreshSummary();
+  }
+  if (button.dataset.action === "preview") {
+    postPreview.dataset.recordId = card.dataset.recordId;
+    refreshSummary();
+  }
 }
 function beginEdit(card) {
   editingId = card.dataset.recordId;
@@ -104,9 +129,16 @@ function resetEditor() {
 }
 function refreshSummary() {
   const records = Array.from(list.children).map(readCard);
-  summary.textContent = "Bài viết: " + records.length + " · Đã xuất bản: " + records.filter(function(item) { return item.published; }).length;
-  const preview = records.find(function(item) { return item.recordId === postPreview.dataset.recordId; });
+  summary.textContent =
+    "Bài viết: " +
+    records.length +
+    " · Đã xuất bản: " +
+    records.filter(function (item) {
+      return item.published;
+    }).length;
+  const preview = records.find(function (item) {
+    return item.recordId === postPreview.dataset.recordId;
+  });
   previewTitle.textContent = preview ? preview.name : "Chưa chọn bài";
   previewBody.textContent = preview ? preview.body : "";
 }
-

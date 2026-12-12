@@ -118,6 +118,7 @@ function cleanup() {
   reference?.stop();
   checker?.stop();
   preview = reference = checker = null;
+  document.body.classList.remove("legacy-studio-active");
 }
 function topicOptions() {
   return TOPICS.map(
@@ -208,9 +209,9 @@ function theory(task) {
   return `<div class="knowledge-prerequisites"><b>Kiến thức nền tảng</b>${prerequisites.map((l) => `<a href="#nen-tang/${l.id}">${esc(l.title)}</a>`).join("")}</div><details class="theory"><summary>Lý thuyết & cách nghĩ <span>CSE122 · ${esc(task.chapter)}</span></summary><div class="theory-grid">${task.theory.map((p) => `<section><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></section>`).join("")}<section><h3>Dự đoán trước khi chạy</h3><p>${esc(task.predict)}</p></section><section><h3>Thử thêm một bước</h3><p>${esc(task.extension)}</p></section></div><a href="${esc(task.source)}" target="_blank" rel="noopener">Đọc API gốc trên MDN</a></details>`;
 }
 function workbench(task, challenge) {
-  return `<div class="lab-brief"><div><span class="eyebrow">${esc(topicName(task.topic))} · ${levelText(task.level)}${challenge ? " · SỬA MÃ" : ""}</span><h1>${esc(task.title)}</h1><p>${esc(task.summary)}</p></div><div class="task-tools"><button class="quiet" data-action="hint">Gợi ý</button><button class="quiet" data-action="solution">${challenge ? "Xem lời giải" : "Khôi phục ví dụ"}</button></div></div>${theory(task)}<div class="experiment"><div class="experiment-heading"><span class="experiment-step">${challenge ? "Mục tiêu sửa mã" : "Hãy trải nghiệm"}</span><p>${esc(task.steps[0])}</p><details><summary>Các bước thử</summary><ol>${task.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></details></div><div class="lab-toolbar"><div class="button-group"><button class="btn" data-action="run">Chạy mã <kbd>⌘ / Ctrl ↵</kbd></button><button class="btn secondary" data-action="check">Kiểm tra hành vi</button><button class="quiet" data-action="stop">Dừng</button></div><div class="toolbar-options"><label><input id="compare-toggle" type="checkbox" ${challenge ? "checked" : ""}> Giao diện mẫu</label><span id="run-status" role="status">Sẵn sàng chạy</span></div></div><div class="mobile-switch" role="tablist" aria-label="Vùng làm việc"><button role="tab" aria-selected="true" data-action="mobile-pane" data-pane="code">Mã nguồn</button><button role="tab" aria-selected="false" data-action="mobile-pane" data-pane="preview">Kết quả & DOM</button></div><div class="workbench" data-mobile="code"><section class="editor-panel" aria-label="Trình soạn thảo"><div class="file-toolbar"><div class="file-tabs" role="tablist" aria-label="Tệp mã nguồn">${["js", "html", "css"].map((f, i) => `<button role="tab" aria-selected="${i === 0}" data-action="file" data-file="${f}">${f === "js" ? "script.js" : f === "html" ? "index.html" : "style.css"}</button>`).join("")}</div><button class="format-button" data-action="format" title="Định dạng tệp đang mở">Định dạng</button></div><div id="editor"></div><div class="editor-status"><span id="editor-status">JavaScript · Tab: 2</span><span>Chạy lại để áp dụng thay đổi</span></div></section><section class="output-panel" aria-label="Kết quả và công cụ DOM"><div class="preview-grid ${challenge ? "compare" : ""}"><div class="preview-box"><div class="preview-label"><b>Kết quả của bạn</b><span>Thao tác trực tiếp</span></div><div id="preview"></div></div><div class="preview-box reference-box" ${challenge ? "" : "hidden"}><div class="preview-label"><b>Giao diện mẫu</b><span>Thử cùng thao tác</span></div><div id="reference"></div></div></div><div class="inspector"><div class="inspector-tabs" role="tablist" aria-label="Công cụ quan sát"><button role="tab" aria-selected="true" data-action="inspect-tab" data-tab="dom">Cây DOM <span id="dom-count">0</span></button><button role="tab" aria-selected="false" data-action="inspect-tab" data-tab="console">Console <span id="console-count">0</span></button><button role="tab" aria-selected="false" data-action="inspect-tab" data-tab="events">Sự kiện <span id="event-count">0</span></button></div><div id="inspector-content" role="tabpanel" tabindex="0"></div></div></section></div><div id="feedback" role="status"></div><div class="lab-bottom"><p id="lab-completion">${progress.done.includes(task.id) ? "✓ Đã đạt bài này" + (progress.assisted.includes(task.id) ? " · có tham khảo" : "") : challenge ? "Sửa mã lỗi để vượt qua mọi kiểm tra tương tác." : "Quan sát DOM khi thao tác. Kiểm tra hành vi để ghi nhận hoàn thành."}</p><button class="quiet" data-action="next-lab">${game?.mode === "rescue" ? "Nhiệm vụ tiếp theo" : "Bài tiếp theo"}</button></div></div>`;
+  return `<div class="lab-brief"><div><span class="eyebrow">${esc(topicName(task.topic))} · ${levelText(task.level)}${challenge ? " · SỬA MÃ" : ""}</span><h1>${esc(task.title)}</h1><p>${esc(task.summary)}</p></div><div class="task-tools"><button class="quiet" data-action="hint">Gợi ý</button><button class="quiet" data-action="solution">${challenge ? "Xem lời giải" : "Khôi phục ví dụ"}</button></div></div>${theory(task)}<div class="experiment"><div class="experiment-heading"><span class="experiment-step">${challenge ? "Mục tiêu sửa mã" : "Hãy trải nghiệm"}</span><p>${esc(task.steps[0])}</p><details><summary>Các bước thử</summary><ol>${task.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></details></div><div class="lab-toolbar"><div class="button-group"><button class="btn" data-action="run">Chạy mã <kbd>⌘ / Ctrl ↵</kbd></button><button class="btn secondary" data-action="check">Kiểm tra hành vi</button><button class="quiet" data-action="stop">Dừng</button><button class="quiet" data-action="lab-study">Yêu cầu & lý thuyết</button><button class="quiet" data-action="lab-tools" aria-expanded="false">DOM / Console</button></div><div class="toolbar-options"><label><input id="compare-toggle" type="checkbox" checked> Giao diện mẫu</label><span id="run-status" role="status">Sẵn sàng chạy</span></div></div><div class="mobile-switch" role="tablist" aria-label="Vùng làm việc"><button role="tab" aria-selected="true" data-action="mobile-pane" data-pane="code">Mã nguồn</button><button role="tab" aria-selected="false" data-action="mobile-pane" data-pane="preview">Kết quả & DOM</button></div><div class="workbench" data-mobile="code"><section class="editor-panel" aria-label="Trình soạn thảo"><div class="file-toolbar"><div class="file-tabs" role="tablist" aria-label="Tệp mã nguồn">${["js", "html", "css"].map((f, i) => `<button role="tab" aria-selected="${i === 0}" data-action="file" data-file="${f}">${f === "js" ? "script.js" : f === "html" ? "index.html" : "style.css"}</button>`).join("")}</div><button class="format-button" data-action="format" title="Định dạng tệp đang mở">Định dạng</button></div><div id="editor"></div><div class="editor-status"><span id="editor-status">JavaScript · Tab: 2</span><span>Chạy lại để áp dụng thay đổi</span></div></section><section class="output-panel" aria-label="Kết quả và công cụ DOM"><div class="preview-grid compare"><div class="preview-box"><div class="preview-label"><b>Kết quả của bạn</b><span>Thao tác trực tiếp</span></div><div id="preview"></div></div><div class="preview-box reference-box"><div class="preview-label"><b>Giao diện mẫu</b><span>Thử cùng thao tác</span></div><div id="reference"></div></div></div><div class="inspector"><div class="inspector-tabs" role="tablist" aria-label="Công cụ quan sát"><button role="tab" aria-selected="true" data-action="inspect-tab" data-tab="dom">Cây DOM <span id="dom-count">0</span></button><button role="tab" aria-selected="false" data-action="inspect-tab" data-tab="console">Console <span id="console-count">0</span></button><button role="tab" aria-selected="false" data-action="inspect-tab" data-tab="events">Sự kiện <span id="event-count">0</span></button></div><div id="inspector-content" role="tabpanel" tabindex="0"></div></div></section></div><div id="feedback" role="status"></div><div class="lab-bottom"><p id="lab-completion">${progress.done.includes(task.id) ? "✓ Đã đạt bài này" + (progress.assisted.includes(task.id) ? " · có tham khảo" : "") : challenge ? "Sửa mã lỗi để vượt qua mọi kiểm tra tương tác." : "Quan sát DOM khi thao tác. Kiểm tra hành vi để ghi nhận hoàn thành."}</p><button class="quiet" data-action="next-lab">${game?.mode === "rescue" ? "Nhiệm vụ tiếp theo" : "Bài tiếp theo"}</button></div></div>`;
 }
-function openTask(task, mode = "hoc", challenge = false) {
+async function openTask(task, mode = "hoc", challenge = false) {
   currentTask = task;
   currentChallenge = challenge;
   assisted = false;
@@ -223,15 +224,25 @@ function openTask(task, mode = "hoc", challenge = false) {
       ? `<div class="game-mini"><strong>DOM cứu hộ · ${game.index + 1}/30</strong><span>${fmt(game.score)} điểm</span><button class="quiet" data-action="exit-game">Kết thúc lượt</button></div>`
       : "";
   shell(mode, gameHeader + workbench(task, challenge), task.id);
+  document.body.classList.toggle("legacy-studio-active", !game);
+  if (!game) $(".lab-bottom").prepend($("#run-status"));
   const draft =
     game?.mode === "rescue"
       ? null
       : drafts.get((challenge ? "challenge:" : "learn:") + task.id);
-  const files = draft || {
+  let files = draft || {
     js: challenge ? task.broken : task.js,
     html: task.html,
     css: task.css || "",
   };
+  const opening = routeGeneration;
+  if (!draft) {
+    try {
+      formatter ??= await import("./formatter.js");
+      files = await formatter.formatFiles(files);
+    } catch {}
+    if (opening !== routeGeneration) return;
+  }
   editor = createEditor(
     $("#editor"),
     files,
@@ -247,10 +258,11 @@ function openTask(task, mode = "hoc", challenge = false) {
         );
     },
     runCurrent,
+    { onFormat: () => $('[data-action="format"]')?.click() },
   );
   dirty = false;
   runCurrent();
-  if (challenge) runReference();
+  runReference();
 }
 function paintInspector() {
   const host = $("#inspector-content");
@@ -295,8 +307,10 @@ function runCurrent() {
         if (type === "dom") dom = data;
         if (type === "console") logs = [...logs, data].slice(-80);
         if (type === "event") events = [data, ...events].slice(0, 50);
-        if (type === "runtime-error")
+        if (type === "runtime-error") {
           $("#run-status").textContent = "Có lỗi · xem Console";
+          revealLegacyConsole();
+        }
         if (
           type === "ready" &&
           $("#run-status").textContent !== "Có lỗi · xem Console"
@@ -312,7 +326,14 @@ function runCurrent() {
     logs.push({ level: "error", text: e.message });
     activePane = "console";
     selectInspector("console");
+    revealLegacyConsole();
   }
+}
+function revealLegacyConsole() {
+  if (!document.body.classList.contains("legacy-studio-active")) return;
+  $(".experiment")?.classList.add("legacy-inspector-open");
+  $('[data-action="lab-tools"]')?.setAttribute("aria-expanded", "true");
+  selectInspector("console");
 }
 function runReference() {
   reference?.stop();
@@ -839,6 +860,13 @@ document.addEventListener("click", async (e) => {
     );
     $("#editor-status").textContent =
       b.dataset.file.toUpperCase() + " · Tab: 2";
+  } else if (a === "lab-study") {
+    modal(
+      `<h2>${esc(currentTask.title)}</h2><p>${esc(currentTask.summary)}</p><ol>${currentTask.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>${currentTask.theory.map((s) => `<h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>`).join("")}<p><b>Dự đoán:</b> ${esc(currentTask.predict)}</p><p><b>Mở rộng:</b> ${esc(currentTask.extension)}</p>`,
+    );
+  } else if (a === "lab-tools") {
+    const expanded = $(".experiment").classList.toggle("legacy-inspector-open");
+    b.setAttribute("aria-expanded", String(expanded));
   } else if (a === "format") {
     if (!editor) return;
     const active = editor.language,
@@ -849,7 +877,7 @@ document.addEventListener("click", async (e) => {
       formatter ??= await import("./formatter.js");
       const value = await formatter.formatCode(source, active);
       if (generation === routeGeneration && editor.get()[active] === source) {
-        editor.set(active, value.trimEnd());
+        editor.replace(active, value.trimEnd());
         toast("Đã định dạng " + active.toUpperCase() + ".");
       }
     } catch {
@@ -1038,14 +1066,19 @@ try {
 $("[data-action=theme]").textContent =
   document.body.dataset.theme === "dark" ? "Giao diện sáng" : "Giao diện tối";
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape")
+  if (event.key === "Escape") {
     $('[data-action="problem-close-preview"]')?.click();
+    if ($("#problem-study-content") && !$("#problem-study-content").hidden)
+      $('[data-action="problem-study"]').click();
+    if ($("#problem-inspector") && !$("#problem-inspector").hidden)
+      $('[data-action="problem-tools"]').click();
+  }
   const tab = event.target.closest?.('.problem-lesson [role="tab"]');
   if (!tab || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key))
     return;
   const tabs = [
     ...tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]'),
-  ];
+  ].filter((item) => !item.disabled && item.getClientRects().length > 0);
   const index = tabs.indexOf(tab);
   const next =
     event.key === "Home"

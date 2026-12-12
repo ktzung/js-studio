@@ -24,10 +24,14 @@ refreshSummary();
 
 // STEP 3: HANDLE — kiểm tra trước, thay đúng mục, rồi tính lại phần dẫn xuất.
 function readInput() {
-  return {name: nameInput.value.trim(), content: contentInput.value.trim()};
+  return { name: nameInput.value.trim(), content: contentInput.value.trim() };
 }
 function readCard(card) {
-  return {name: card.dataset.name, content: card.dataset.content, recordId: card.dataset.recordId};
+  return {
+    name: card.dataset.name,
+    content: card.dataset.content,
+    recordId: card.dataset.recordId,
+  };
 }
 function validate(data) {
   if (!data.name) return "Không hợp lệ: nhãn tab không được để trống.";
@@ -37,8 +41,15 @@ function validate(data) {
 function saveRecord() {
   const data = readInput();
   const error = validate(data);
-  if (error) { message.textContent = error; return; }
-  let card = editingId ? Array.from(list.children).find(function(node) { return node.dataset.recordId === editingId; }) : null;
+  if (error) {
+    message.textContent = error;
+    return;
+  }
+  let card = editingId
+    ? Array.from(list.children).find(function (node) {
+        return node.dataset.recordId === editingId;
+      })
+    : null;
   if (!card) {
     card = document.createElement("article");
     card.className = "record card";
@@ -70,14 +81,17 @@ function writeCard(card, data) {
   card.dataset.name = String(data.name);
   card.dataset.content = String(data.content);
   card.querySelector(".record-title").textContent = data.name;
-  card.querySelector(".record-detail").textContent = "Dữ liệu panel: " + data.content;
-
+  card.querySelector(".record-detail").textContent =
+    "Dữ liệu panel: " + data.content;
 }
 function handleRecordAction(event) {
   const button = event.target.closest("button[data-action]");
   if (!button || !list.contains(button)) return;
   const card = button.closest(".record");
-  if (button.dataset.action === "edit") { beginEdit(card); return; }
+  if (button.dataset.action === "edit") {
+    beginEdit(card);
+    return;
+  }
   if (button.dataset.action === "delete") {
     if (editingId === card.dataset.recordId) resetEditor();
     card.remove();
@@ -85,7 +99,6 @@ function handleRecordAction(event) {
     refreshSummary();
     return;
   }
-
 }
 function beginEdit(card) {
   editingId = card.dataset.recordId;
@@ -103,13 +116,60 @@ function resetEditor() {
 }
 function refreshSummary() {
   const records = Array.from(list.children).map(readCard);
-  if (!records.some(function(item) { return item.recordId === activeId; })) activeId = records.length ? records[0].recordId : null;
+  if (
+    !records.some(function (item) {
+      return item.recordId === activeId;
+    })
+  )
+    activeId = records.length ? records[0].recordId : null;
   tabButtons.replaceChildren();
-  records.forEach(function(item) { const button = document.createElement("button"); button.type = "button"; button.id = "tab-" + item.recordId; button.dataset.tabId = item.recordId; button.textContent = item.name; button.setAttribute("role", "tab"); button.setAttribute("aria-controls", "tab-panel"); button.setAttribute("aria-selected", String(item.recordId === activeId)); button.tabIndex = item.recordId === activeId ? 0 : -1; tabButtons.append(button); });
-  const active = records.find(function(item) { return item.recordId === activeId; });
+  records.forEach(function (item) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = "tab-" + item.recordId;
+    button.dataset.tabId = item.recordId;
+    button.textContent = item.name;
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-controls", "tab-panel");
+    button.setAttribute("aria-selected", String(item.recordId === activeId));
+    button.tabIndex = item.recordId === activeId ? 0 : -1;
+    tabButtons.append(button);
+  });
+  const active = records.find(function (item) {
+    return item.recordId === activeId;
+  });
   tabPanel.textContent = active ? active.content : "Chưa có tab";
-  if (active) tabPanel.setAttribute("aria-labelledby", "tab-" + active.recordId); else tabPanel.removeAttribute("aria-labelledby");
-  summary.textContent = "Tab: " + records.length + " · Đang đọc: " + (active ? active.name : "chưa có");
+  if (active)
+    tabPanel.setAttribute("aria-labelledby", "tab-" + active.recordId);
+  else tabPanel.removeAttribute("aria-labelledby");
+  summary.textContent =
+    "Tab: " +
+    records.length +
+    " · Đang đọc: " +
+    (active ? active.name : "chưa có");
 }
-function selectTab(event) { const button = event.target.closest("button[data-tab-id]"); if (!button || !tabButtons.contains(button)) return; activeId = button.dataset.tabId; refreshSummary(); document.getElementById("tab-" + activeId).focus(); }
-function navigateTabs(event) { if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return; const cards = Array.from(list.children); if (!cards.length) return; event.preventDefault(); let index = cards.findIndex(function(card) { return card.dataset.recordId === activeId; }); if (event.key === "Home") index = 0; else if (event.key === "End") index = cards.length - 1; else index = (index + (event.key === "ArrowRight" ? 1 : -1) + cards.length) % cards.length; activeId = cards[index].dataset.recordId; refreshSummary(); document.getElementById("tab-" + activeId).focus(); }
+function selectTab(event) {
+  const button = event.target.closest("button[data-tab-id]");
+  if (!button || !tabButtons.contains(button)) return;
+  activeId = button.dataset.tabId;
+  refreshSummary();
+  document.getElementById("tab-" + activeId).focus();
+}
+function navigateTabs(event) {
+  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+  const cards = Array.from(list.children);
+  if (!cards.length) return;
+  event.preventDefault();
+  let index = cards.findIndex(function (card) {
+    return card.dataset.recordId === activeId;
+  });
+  if (event.key === "Home") index = 0;
+  else if (event.key === "End") index = cards.length - 1;
+  else
+    index =
+      (index + (event.key === "ArrowRight" ? 1 : -1) + cards.length) %
+      cards.length;
+  activeId = cards[index].dataset.recordId;
+  refreshSummary();
+  document.getElementById("tab-" + activeId).focus();
+}

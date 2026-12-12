@@ -21,10 +21,14 @@ refreshSummary();
 
 // STEP 3: HANDLE — kiểm tra trước, thay đúng mục, rồi tính lại phần dẫn xuất.
 function readInput() {
-  return {name: nameInput.value.trim(), content: contentInput.value.trim()};
+  return { name: nameInput.value.trim(), content: contentInput.value.trim() };
 }
 function readCard(card) {
-  return {name: card.dataset.name, content: card.dataset.content, open: card.dataset.open === "true"};
+  return {
+    name: card.dataset.name,
+    content: card.dataset.content,
+    open: card.dataset.open === "true",
+  };
 }
 function validate(data) {
   if (!data.name) return "Không hợp lệ: tiêu đề mục không được để trống.";
@@ -34,8 +38,15 @@ function validate(data) {
 function saveRecord() {
   const data = readInput();
   const error = validate(data);
-  if (error) { message.textContent = error; return; }
-  let card = editingId ? Array.from(list.children).find(function(node) { return node.dataset.recordId === editingId; }) : null;
+  if (error) {
+    message.textContent = error;
+    return;
+  }
+  let card = editingId
+    ? Array.from(list.children).find(function (node) {
+        return node.dataset.recordId === editingId;
+      })
+    : null;
   if (!card) {
     card = document.createElement("article");
     card.className = "record card";
@@ -48,7 +59,7 @@ function saveRecord() {
     card.dataset.open = "false";
     addButton(card, "edit", "Sửa");
     addButton(card, "delete", "Xóa");
-  addButton(card, "toggle", "Mở / Đóng nội dung");
+    addButton(card, "toggle", "Mở / Đóng nội dung");
     list.append(card);
   }
   writeCard(card, data);
@@ -68,14 +79,22 @@ function writeCard(card, data) {
   card.dataset.content = String(data.content);
   card.querySelector(".record-title").textContent = data.name;
   card.querySelector(".record-detail").textContent = data.content;
-  const panel = card.querySelector(".record-detail"); panel.id = "accordion-panel-" + card.dataset.recordId; panel.hidden = card.dataset.open !== "true"; panel.setAttribute("role", "region");
-  const toggle = card.querySelector("[data-action=toggle]"); toggle.setAttribute("aria-expanded", String(!panel.hidden)); toggle.setAttribute("aria-controls", panel.id);
+  const panel = card.querySelector(".record-detail");
+  panel.id = "accordion-panel-" + card.dataset.recordId;
+  panel.hidden = card.dataset.open !== "true";
+  panel.setAttribute("role", "region");
+  const toggle = card.querySelector("[data-action=toggle]");
+  toggle.setAttribute("aria-expanded", String(!panel.hidden));
+  toggle.setAttribute("aria-controls", panel.id);
 }
 function handleRecordAction(event) {
   const button = event.target.closest("button[data-action]");
   if (!button || !list.contains(button)) return;
   const card = button.closest(".record");
-  if (button.dataset.action === "edit") { beginEdit(card); return; }
+  if (button.dataset.action === "edit") {
+    beginEdit(card);
+    return;
+  }
   if (button.dataset.action === "delete") {
     if (editingId === card.dataset.recordId) resetEditor();
     card.remove();
@@ -83,7 +102,16 @@ function handleRecordAction(event) {
     refreshSummary();
     return;
   }
-  if (button.dataset.action === "toggle") { const willOpen = card.dataset.open !== "true"; Array.from(list.children).forEach(function(node) { node.dataset.open = "false"; writeCard(node, readCard(node)); }); card.dataset.open = String(willOpen); writeCard(card, readCard(card)); refreshSummary(); }
+  if (button.dataset.action === "toggle") {
+    const willOpen = card.dataset.open !== "true";
+    Array.from(list.children).forEach(function (node) {
+      node.dataset.open = "false";
+      writeCard(node, readCard(node));
+    });
+    card.dataset.open = String(willOpen);
+    writeCard(card, readCard(card));
+    refreshSummary();
+  }
 }
 function beginEdit(card) {
   editingId = card.dataset.recordId;
@@ -101,6 +129,11 @@ function resetEditor() {
 }
 function refreshSummary() {
   const records = Array.from(list.children).map(readCard);
-  summary.textContent = "Mục hỏi đáp: " + records.length + " · Đang mở: " + records.filter(function(item) { return item.open; }).length;
+  summary.textContent =
+    "Mục hỏi đáp: " +
+    records.length +
+    " · Đang mở: " +
+    records.filter(function (item) {
+      return item.open;
+    }).length;
 }
-

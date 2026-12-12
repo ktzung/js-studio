@@ -22,23 +22,48 @@ refreshSummary();
 
 // STEP 3: HANDLE — kiểm tra trước, thay đúng mục, rồi tính lại phần dẫn xuất.
 function readInput() {
-  return {name: nameInput.value.trim(), options: optionsInput.value.trim(), correct: Number(correctInput.value)};
+  return {
+    name: nameInput.value.trim(),
+    options: optionsInput.value.trim(),
+    correct: Number(correctInput.value),
+  };
 }
 function readCard(card) {
-  return {name: card.dataset.name, options: card.dataset.options, correct: Number(card.dataset.correct)};
+  return {
+    name: card.dataset.name,
+    options: card.dataset.options,
+    correct: Number(card.dataset.correct),
+  };
 }
 function validate(data) {
   if (!data.name) return "Không hợp lệ: câu hỏi không được để trống.";
-  const choices = data.options.split("|").map(function(item) { return item.trim(); });
-  if (choices.length !== 4 || choices.some(function(item) { return !item; }) || new Set(choices).size !== 4) return "Không hợp lệ: cần bốn lựa chọn khác nhau, không rỗng.";
-  if (!Number.isInteger(data.correct) || data.correct < 1 || data.correct > 4) return "Không hợp lệ: vị trí đúng từ 1 đến 4.";
+  const choices = data.options.split("|").map(function (item) {
+    return item.trim();
+  });
+  if (
+    choices.length !== 4 ||
+    choices.some(function (item) {
+      return !item;
+    }) ||
+    new Set(choices).size !== 4
+  )
+    return "Không hợp lệ: cần bốn lựa chọn khác nhau, không rỗng.";
+  if (!Number.isInteger(data.correct) || data.correct < 1 || data.correct > 4)
+    return "Không hợp lệ: vị trí đúng từ 1 đến 4.";
   return "";
 }
 function saveRecord() {
   const data = readInput();
   const error = validate(data);
-  if (error) { message.textContent = error; return; }
-  let card = editingId ? Array.from(list.children).find(function(node) { return node.dataset.recordId === editingId; }) : null;
+  if (error) {
+    message.textContent = error;
+    return;
+  }
+  let card = editingId
+    ? Array.from(list.children).find(function (node) {
+        return node.dataset.recordId === editingId;
+      })
+    : null;
   if (!card) {
     card = document.createElement("article");
     card.className = "record card";
@@ -48,8 +73,11 @@ function saveRecord() {
     const detail = document.createElement("p");
     detail.className = "record-detail";
     card.append(heading, detail);
-    const choices = document.createElement("div"); choices.className = "quiz-options";
-    const feedback = document.createElement("p"); feedback.className = "record-feedback"; feedback.setAttribute("role", "status");
+    const choices = document.createElement("div");
+    choices.className = "quiz-options";
+    const feedback = document.createElement("p");
+    feedback.className = "record-feedback";
+    feedback.setAttribute("role", "status");
     card.append(choices, feedback);
     addButton(card, "edit", "Sửa");
     addButton(card, "delete", "Xóa");
@@ -73,11 +101,17 @@ function writeCard(card, data) {
   card.dataset.options = String(data.options);
   card.dataset.correct = String(data.correct);
   card.querySelector(".record-title").textContent = data.name;
-  card.querySelector(".record-detail").textContent = "Bốn lựa chọn · Hãy chọn để thử chấm";
+  card.querySelector(".record-detail").textContent =
+    "Bốn lựa chọn · Hãy chọn để thử chấm";
   const area = card.querySelector(".quiz-options");
   area.replaceChildren();
-  data.options.split("|").forEach(function(text, index) {
-    const choice = document.createElement("button"); choice.type = "button"; choice.dataset.action = "answer"; choice.dataset.choice = String(index + 1); choice.textContent = text.trim(); area.append(choice);
+  data.options.split("|").forEach(function (text, index) {
+    const choice = document.createElement("button");
+    choice.type = "button";
+    choice.dataset.action = "answer";
+    choice.dataset.choice = String(index + 1);
+    choice.textContent = text.trim();
+    area.append(choice);
   });
   card.querySelector(".record-feedback").textContent = "";
 }
@@ -85,7 +119,10 @@ function handleRecordAction(event) {
   const button = event.target.closest("button[data-action]");
   if (!button || !list.contains(button)) return;
   const card = button.closest(".record");
-  if (button.dataset.action === "edit") { beginEdit(card); return; }
+  if (button.dataset.action === "edit") {
+    beginEdit(card);
+    return;
+  }
   if (button.dataset.action === "delete") {
     if (editingId === card.dataset.recordId) resetEditor();
     card.remove();
@@ -93,7 +130,12 @@ function handleRecordAction(event) {
     refreshSummary();
     return;
   }
-  if (button.dataset.action === "answer") { card.querySelector(".record-feedback").textContent = Number(button.dataset.choice) === Number(card.dataset.correct) ? "Chính xác" : "Chưa đúng"; }
+  if (button.dataset.action === "answer") {
+    card.querySelector(".record-feedback").textContent =
+      Number(button.dataset.choice) === Number(card.dataset.correct)
+        ? "Chính xác"
+        : "Chưa đúng";
+  }
 }
 function beginEdit(card) {
   editingId = card.dataset.recordId;
@@ -115,4 +157,3 @@ function refreshSummary() {
   const records = Array.from(list.children).map(readCard);
   summary.textContent = "Số câu hỏi: " + records.length;
 }
-

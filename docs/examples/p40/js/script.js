@@ -23,23 +23,49 @@ refreshSummary();
 
 // STEP 3: HANDLE — kiểm tra trước, thay đúng mục, rồi tính lại phần dẫn xuất.
 function readInput() {
-  return {name: nameInput.value.trim(), day: dayInput.value.trim(), start: startInput.value.trim(), end: endInput.value.trim()};
+  return {
+    name: nameInput.value.trim(),
+    day: dayInput.value.trim(),
+    start: startInput.value.trim(),
+    end: endInput.value.trim(),
+  };
 }
 function readCard(card) {
-  return {name: card.dataset.name, day: card.dataset.day, start: card.dataset.start, end: card.dataset.end};
+  return {
+    name: card.dataset.name,
+    day: card.dataset.day,
+    start: card.dataset.start,
+    end: card.dataset.end,
+  };
 }
 function validate(data) {
   if (!data.name) return "Không hợp lệ: tên buổi học không được để trống.";
-  if (!data.start || !data.end || data.start >= data.end) return "Không hợp lệ: giờ kết thúc phải sau giờ bắt đầu.";
-  const overlap = Array.from(list.children).some(function(card) { const old = readCard(card); return card.dataset.recordId !== editingId && old.day === data.day && data.start < old.end && data.end > old.start; });
+  if (!data.start || !data.end || data.start >= data.end)
+    return "Không hợp lệ: giờ kết thúc phải sau giờ bắt đầu.";
+  const overlap = Array.from(list.children).some(function (card) {
+    const old = readCard(card);
+    return (
+      card.dataset.recordId !== editingId &&
+      old.day === data.day &&
+      data.start < old.end &&
+      data.end > old.start
+    );
+  });
   if (overlap) return "Không hợp lệ: lịch bị trùng giờ.";
   return "";
 }
 function saveRecord() {
   const data = readInput();
   const error = validate(data);
-  if (error) { message.textContent = error; return; }
-  let card = editingId ? Array.from(list.children).find(function(node) { return node.dataset.recordId === editingId; }) : null;
+  if (error) {
+    message.textContent = error;
+    return;
+  }
+  let card = editingId
+    ? Array.from(list.children).find(function (node) {
+        return node.dataset.recordId === editingId;
+      })
+    : null;
   if (!card) {
     card = document.createElement("article");
     card.className = "record card";
@@ -73,14 +99,17 @@ function writeCard(card, data) {
   card.dataset.start = String(data.start);
   card.dataset.end = String(data.end);
   card.querySelector(".record-title").textContent = data.name;
-  card.querySelector(".record-detail").textContent = "Thứ " + data.day + " · " + data.start + "–" + data.end;
-
+  card.querySelector(".record-detail").textContent =
+    "Thứ " + data.day + " · " + data.start + "–" + data.end;
 }
 function handleRecordAction(event) {
   const button = event.target.closest("button[data-action]");
   if (!button || !list.contains(button)) return;
   const card = button.closest(".record");
-  if (button.dataset.action === "edit") { beginEdit(card); return; }
+  if (button.dataset.action === "edit") {
+    beginEdit(card);
+    return;
+  }
   if (button.dataset.action === "delete") {
     if (editingId === card.dataset.recordId) resetEditor();
     card.remove();
@@ -88,7 +117,6 @@ function handleRecordAction(event) {
     refreshSummary();
     return;
   }
-
 }
 function beginEdit(card) {
   editingId = card.dataset.recordId;
@@ -110,8 +138,16 @@ function resetEditor() {
 }
 function refreshSummary() {
   const records = Array.from(list.children).map(readCard);
-  const sorted = Array.from(list.children).sort(function(a, b) { const x = readCard(a), y = readCard(b); return (x.day + x.start).localeCompare(y.day + y.start); });
-  sorted.forEach(function(card) { list.append(card); });
-  summary.textContent = "Số buổi: " + records.length + (sorted.length ? " · Sớm nhất: " + readCard(sorted[0]).start : "");
+  const sorted = Array.from(list.children).sort(function (a, b) {
+    const x = readCard(a),
+      y = readCard(b);
+    return (x.day + x.start).localeCompare(y.day + y.start);
+  });
+  sorted.forEach(function (card) {
+    list.append(card);
+  });
+  summary.textContent =
+    "Số buổi: " +
+    records.length +
+    (sorted.length ? " · Sớm nhất: " + readCard(sorted[0]).start : "");
 }
-

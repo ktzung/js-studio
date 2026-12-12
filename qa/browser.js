@@ -1,6 +1,7 @@
 import { LABS } from "../web/curriculum.js";
 import { PROJECTS } from "../web/projects.js";
 import { launch } from "../src/runner.js";
+import { formatFiles } from "../src/formatter.js";
 const tasks = [...LABS, ...PROJECTS.flatMap((p) => p.steps)],
   issues = [];
 let passed = 0;
@@ -9,11 +10,12 @@ for (const task of tasks) {
   for (const kind of ["js", "broken"]) {
     let run;
     try {
-      run = launch(
-        document.body,
-        { html: task.html, css: task.css || "", js: task[kind] },
-        { tests: task.tests, hidden: true },
-      );
+      const files = await formatFiles({
+        html: task.html,
+        css: task.css || "",
+        js: task[kind],
+      });
+      run = launch(document.body, files, { tests: task.tests, hidden: true });
       const report = await run.report;
       results[kind] =
         report.length === task.tests.length && report.every((r) => r.pass);

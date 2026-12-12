@@ -21,22 +21,41 @@ refreshSummary();
 
 // STEP 3: HANDLE — kiểm tra trước, thay đúng mục, rồi tính lại phần dẫn xuất.
 function readInput() {
-  return {name: nameInput.value.trim(), roll: rollInput.value.trim()};
+  return { name: nameInput.value.trim(), roll: rollInput.value.trim() };
 }
 function readCard(card) {
-  return {name: card.dataset.name, roll: card.dataset.roll, present: card.dataset.present === "true"};
+  return {
+    name: card.dataset.name,
+    roll: card.dataset.roll,
+    present: card.dataset.present === "true",
+  };
 }
 function validate(data) {
   if (!data.name) return "Không hợp lệ: tên sinh viên không được để trống.";
   if (!data.roll) return "Không hợp lệ: thiếu mã sinh viên.";
-  if (Array.from(list.children).some(function(card) { return card.dataset.recordId !== editingId && card.dataset.roll.toLowerCase() === data.roll.toLowerCase(); })) return "Không hợp lệ: mã sinh viên đã có.";
+  if (
+    Array.from(list.children).some(function (card) {
+      return (
+        card.dataset.recordId !== editingId &&
+        card.dataset.roll.toLowerCase() === data.roll.toLowerCase()
+      );
+    })
+  )
+    return "Không hợp lệ: mã sinh viên đã có.";
   return "";
 }
 function saveRecord() {
   const data = readInput();
   const error = validate(data);
-  if (error) { message.textContent = error; return; }
-  let card = editingId ? Array.from(list.children).find(function(node) { return node.dataset.recordId === editingId; }) : null;
+  if (error) {
+    message.textContent = error;
+    return;
+  }
+  let card = editingId
+    ? Array.from(list.children).find(function (node) {
+        return node.dataset.recordId === editingId;
+      })
+    : null;
   if (!card) {
     card = document.createElement("article");
     card.className = "record card";
@@ -49,7 +68,7 @@ function saveRecord() {
     card.dataset.present = "false";
     addButton(card, "edit", "Sửa");
     addButton(card, "delete", "Xóa");
-  addButton(card, "present", "Đổi Có mặt / Vắng");
+    addButton(card, "present", "Đổi Có mặt / Vắng");
     list.append(card);
   }
   writeCard(card, data);
@@ -68,14 +87,18 @@ function writeCard(card, data) {
   card.dataset.name = String(data.name);
   card.dataset.roll = String(data.roll);
   card.querySelector(".record-title").textContent = data.name;
-  card.querySelector(".record-detail").textContent = data.roll + (card.dataset.present === "true" ? " · Có mặt" : " · Vắng");
+  card.querySelector(".record-detail").textContent =
+    data.roll + (card.dataset.present === "true" ? " · Có mặt" : " · Vắng");
   card.classList.toggle("selected", card.dataset.present === "true");
 }
 function handleRecordAction(event) {
   const button = event.target.closest("button[data-action]");
   if (!button || !list.contains(button)) return;
   const card = button.closest(".record");
-  if (button.dataset.action === "edit") { beginEdit(card); return; }
+  if (button.dataset.action === "edit") {
+    beginEdit(card);
+    return;
+  }
   if (button.dataset.action === "delete") {
     if (editingId === card.dataset.recordId) resetEditor();
     card.remove();
@@ -83,7 +106,11 @@ function handleRecordAction(event) {
     refreshSummary();
     return;
   }
-  if (button.dataset.action === "present") { card.dataset.present = String(card.dataset.present !== "true"); writeCard(card, readCard(card)); refreshSummary(); }
+  if (button.dataset.action === "present") {
+    card.dataset.present = String(card.dataset.present !== "true");
+    writeCard(card, readCard(card));
+    refreshSummary();
+  }
 }
 function beginEdit(card) {
   editingId = card.dataset.recordId;
@@ -101,7 +128,15 @@ function resetEditor() {
 }
 function refreshSummary() {
   const records = Array.from(list.children).map(readCard);
-  const count = records.filter(function(item) { return item.present; }).length;
-  summary.textContent = "Có mặt: " + count + "/" + records.length + " · " + (records.length ? Math.round(count / records.length * 100) : 0) + "%";
+  const count = records.filter(function (item) {
+    return item.present;
+  }).length;
+  summary.textContent =
+    "Có mặt: " +
+    count +
+    "/" +
+    records.length +
+    " · " +
+    (records.length ? Math.round((count / records.length) * 100) : 0) +
+    "%";
 }
-

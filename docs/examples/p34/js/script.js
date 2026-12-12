@@ -22,22 +22,38 @@ refreshSummary();
 
 // STEP 3: HANDLE — kiểm tra trước, thay đúng mục, rồi tính lại phần dẫn xuất.
 function readInput() {
-  return {name: nameInput.value.trim(), amount: Number(amountInput.value), category: categoryInput.value.trim()};
+  return {
+    name: nameInput.value.trim(),
+    amount: Number(amountInput.value),
+    category: categoryInput.value.trim(),
+  };
 }
 function readCard(card) {
-  return {name: card.dataset.name, amount: Number(card.dataset.amount), category: card.dataset.category};
+  return {
+    name: card.dataset.name,
+    amount: Number(card.dataset.amount),
+    category: card.dataset.category,
+  };
 }
 function validate(data) {
   if (!data.name) return "Không hợp lệ: khoản chi không được để trống.";
-  if (!Number.isFinite(data.amount) || data.amount <= 0) return "Không hợp lệ: amount phải lớn hơn 0.";
+  if (!Number.isFinite(data.amount) || data.amount <= 0)
+    return "Không hợp lệ: amount phải lớn hơn 0.";
   if (!data.category) return "Không hợp lệ: thiếu nhóm chi.";
   return "";
 }
 function saveRecord() {
   const data = readInput();
   const error = validate(data);
-  if (error) { message.textContent = error; return; }
-  let card = editingId ? Array.from(list.children).find(function(node) { return node.dataset.recordId === editingId; }) : null;
+  if (error) {
+    message.textContent = error;
+    return;
+  }
+  let card = editingId
+    ? Array.from(list.children).find(function (node) {
+        return node.dataset.recordId === editingId;
+      })
+    : null;
   if (!card) {
     card = document.createElement("article");
     card.className = "record card";
@@ -70,14 +86,17 @@ function writeCard(card, data) {
   card.dataset.amount = String(data.amount);
   card.dataset.category = String(data.category);
   card.querySelector(".record-title").textContent = data.name;
-  card.querySelector(".record-detail").textContent = data.category + ": " + data.amount;
-
+  card.querySelector(".record-detail").textContent =
+    data.category + ": " + data.amount;
 }
 function handleRecordAction(event) {
   const button = event.target.closest("button[data-action]");
   if (!button || !list.contains(button)) return;
   const card = button.closest(".record");
-  if (button.dataset.action === "edit") { beginEdit(card); return; }
+  if (button.dataset.action === "edit") {
+    beginEdit(card);
+    return;
+  }
   if (button.dataset.action === "delete") {
     if (editingId === card.dataset.recordId) resetEditor();
     card.remove();
@@ -85,7 +104,6 @@ function handleRecordAction(event) {
     refreshSummary();
     return;
   }
-
 }
 function beginEdit(card) {
   editingId = card.dataset.recordId;
@@ -105,8 +123,12 @@ function resetEditor() {
 }
 function refreshSummary() {
   const records = Array.from(list.children).map(readCard);
-  const total = records.reduce(function(sum, item) { return sum + item.amount; }, 0);
-  summary.textContent = "Đã chi: " + total + (total > 100000 ? " · Vượt ngân sách" : " · Còn: " + (100000 - total));
+  const total = records.reduce(function (sum, item) {
+    return sum + item.amount;
+  }, 0);
+  summary.textContent =
+    "Đã chi: " +
+    total +
+    (total > 100000 ? " · Vượt ngân sách" : " · Còn: " + (100000 - total));
   summary.classList.toggle("over-budget", total > 100000);
 }
-

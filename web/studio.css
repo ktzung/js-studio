@@ -1,0 +1,892 @@
+/* A bounded work area keeps the source, live result and independent sample visible. */
+.studio-mobile-panes {
+  display: none;
+}
+body:not(.legacy-studio-active) [data-action="lab-tools"] {
+  display: none;
+}
+.studio-loading {
+  padding: 25px;
+  color: var(--muted);
+}
+.studio-study-drawer {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(660px, 100%);
+  z-index: 30;
+  background: var(--problem-paper);
+  border: 1px solid var(--problem-line);
+  box-shadow: -8px 0 30px #15212d25;
+  padding: 20px;
+  overflow: auto;
+}
+.studio-drawer-close {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 0 20px auto;
+  display: block;
+}
+.studio-study-drawer h2 {
+  margin-top: 24px;
+}
+.studio-size-controls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font: 12px var(--mono);
+}
+.studio-size-controls button {
+  min-width: 32px;
+  padding: 5px;
+}
+.studio-extra-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.studio-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 10px;
+  border-top: 1px solid var(--problem-line);
+  background: var(--problem-soft);
+  font-size: 11px;
+}
+.studio-bottom-bar .quiet {
+  font-size: 11px;
+  white-space: nowrap;
+  padding: 6px 0;
+}
+.studio-bottom-bar > span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.studio-bottom-bar #problem-run-state {
+  max-width: 45%;
+}
+body.problem-studio-active {
+  display: grid;
+  grid-template-rows: 56px minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.problem-studio-active > .topbar {
+  height: 56px;
+  min-height: 0;
+  padding: 8px 18px;
+  gap: 15px;
+  flex-wrap: nowrap;
+}
+.problem-studio-active .brand {
+  font-size: 21px;
+}
+.problem-studio-active .brand-mark {
+  width: 36px;
+  height: 36px;
+  font-size: 21px;
+}
+.problem-studio-active .brand small {
+  font-size: 7px;
+}
+.problem-studio-active .activity-nav {
+  order: 0;
+  width: auto;
+}
+.problem-studio-active .activity-nav a {
+  padding: 8px 20px;
+  font-size: 12px;
+}
+.problem-studio-active .top-tools > button {
+  font-size: 11px;
+}
+.problem-studio-active > footer {
+  display: none;
+}
+.problem-studio-active #app,
+.problem-studio-active .workspace,
+.problem-studio-active main,
+.problem-studio-active .problem-lesson,
+.problem-studio-active #problem-mode-body {
+  min-height: 0;
+  height: 100%;
+  min-width: 0;
+}
+.problem-studio-active .workspace {
+  max-width: none;
+  grid-template-columns: 190px minmax(0, 1fr);
+  padding: 8px 12px;
+  gap: 12px;
+}
+.problem-studio-active .sidebar {
+  overflow: auto;
+  min-height: 0;
+  padding-right: 4px;
+  font-size: 12px;
+}
+.problem-studio-active .sidebar-progress {
+  display: none;
+}
+.problem-studio-active .sidebar-label {
+  margin-bottom: 7px;
+}
+.problem-studio-active .study-nav > a {
+  padding: 9px;
+  font-size: 12px;
+}
+.problem-studio-active .sidebar .problem-side-links a {
+  font-size: 10px;
+  padding: 7px;
+}
+.problem-studio-active .sidebar .module summary {
+  font-size: 11px;
+}
+.problem-studio-active .sidebar .lesson-link {
+  font-size: 11px;
+  padding: 8px;
+}
+.problem-studio-active .problem-lesson {
+  display: grid;
+  grid-template-rows: auto 38px minmax(0, 1fr);
+  overflow: hidden;
+}
+.problem-studio-active .problem-breadcrumb,
+.problem-studio-active .problem-prev-next,
+.problem-studio-active .problem-mode-description,
+.problem-studio-active .problem-title > div > p,
+.problem-studio-active .problem-title .eyebrow {
+  display: none;
+}
+.problem-studio-active .problem-title {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  min-height: 48px;
+  align-items: center;
+  margin: 0;
+}
+.problem-studio-active .problem-title h1 {
+  font-size: 20px;
+  margin: 0;
+  letter-spacing: -0.5px;
+  line-height: 1.4;
+  text-wrap: normal;
+}
+.problem-studio-active .problem-lesson-tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.problem-studio-active .problem-lesson-tools > .quiet {
+  font-size: 11px;
+  padding: 7px;
+}
+.problem-studio-active .problem-lesson-tools label {
+  font-size: 0;
+  display: block;
+  max-width: 210px;
+}
+.problem-studio-active #problem-picker {
+  font-size: 12px;
+  padding: 7px 25px 7px 9px;
+  min-height: 34px;
+  margin: 0;
+  max-width: 210px;
+}
+.problem-studio-active .problem-modes {
+  margin: 0;
+  display: flex;
+  min-width: 0;
+  overflow: auto;
+  border-bottom: 0;
+}
+.problem-studio-active .problem-modes a {
+  padding: 8px 12px;
+  flex: 1;
+  white-space: nowrap;
+  min-width: 0;
+}
+.problem-studio-active .problem-modes strong {
+  font-size: 12px;
+  line-height: 19px;
+}
+.problem-studio-active .problem-modes small {
+  display: none;
+}
+.problem-studio-active #problem-mode-body {
+  display: flex;
+  position: relative;
+}
+.problem-studio-active .problem-work-area {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) 32px;
+  margin: 0;
+  width: 100%;
+  min-height: 0;
+  border-radius: 7px;
+}
+.problem-studio-active .problem-work-toolbar {
+  padding: 6px 9px;
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-height: 43px;
+}
+.problem-studio-active .problem-work-toolbar :is(.btn, .quiet) {
+  font-size: 11px;
+  padding: 7px 9px;
+  min-height: 30px;
+  white-space: nowrap;
+}
+.problem-studio-active .problem-work-toolbar kbd {
+  font-size: 9px;
+}
+.problem-studio-active .problem-work-options {
+  padding: 4px 10px;
+  min-height: 36px;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+.problem-studio-active .problem-work-options label {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.problem-studio-active .problem-work-options input[type="range"] {
+  min-height: 24px;
+  height: 24px;
+  padding: 0;
+  margin: 0;
+}
+.problem-studio-active .problem-work-options .quiet {
+  font-size: 11px;
+  padding: 5px;
+}
+.problem-studio-active .studio-size-controls {
+  margin-left: auto;
+}
+.problem-studio-active .problem-work-options > button {
+  margin-left: 0;
+}
+.problem-studio-active .problem-workbench {
+  min-height: 0;
+  grid-template-columns: minmax(0, var(--code-width, 46%)) minmax(0, 1fr);
+  overflow: hidden;
+}
+.problem-studio-active .problem-editor-panel {
+  display: grid;
+  grid-template-rows: 39px minmax(0, 1fr) 30px;
+  height: 100%;
+  min-height: 0;
+  border-right: 1px solid var(--problem-line);
+}
+.problem-studio-active .problem-editor-panel #problem-editor {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.problem-studio-active .problem-file-tabs {
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+.problem-studio-active .problem-file-tabs > button {
+  padding: 8px 10px;
+  min-height: 38px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.problem-studio-active .problem-editor-footer {
+  padding: 3px 9px;
+  gap: 9px;
+  flex-wrap: nowrap;
+  font-size: 10px;
+}
+.problem-studio-active .problem-editor-footer > span {
+  margin-right: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.problem-studio-active .problem-editor-footer button {
+  font-size: 10px;
+  white-space: nowrap;
+}
+.problem-studio-active .problem-output-panel {
+  padding: 0;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.problem-studio-active .problem-previews {
+  height: 100%;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0;
+}
+.problem-studio-active .problem-previews > section {
+  display: grid;
+  grid-template-rows: 39px minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.problem-studio-active .problem-previews > section + section {
+  border-left: 1px solid var(--problem-line);
+}
+.problem-studio-active .problem-previews section > h3 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 7px;
+  color: var(--problem-text);
+  background: var(--problem-soft);
+  font-size: 11px;
+  border-bottom: 1px solid var(--problem-line);
+}
+.problem-studio-active .problem-previews #problem-reference-box > h3 {
+  background: #fff1c6;
+  color: #65501c;
+}
+.problem-studio-active .problem-previews .problem-live-preview {
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+.problem-studio-active .problem-previews iframe {
+  height: calc(100% / var(--preview-scale, 0.8));
+  min-height: 0;
+  width: calc(100% / var(--preview-scale, 0.8));
+  transform: scale(var(--preview-scale, 0.8));
+  transform-origin: top left;
+  display: block;
+  border: 0;
+}
+.problem-studio-active .studio-preview-zoom select {
+  padding: 3px 22px 3px 7px;
+  min-height: 28px;
+  height: 28px;
+  font-size: 11px;
+  width: 70px;
+}
+.problem-studio-active .studio-single-preview .problem-previews {
+  grid-template-columns: 1fr;
+}
+.problem-studio-active .problem-inspector {
+  position: absolute;
+  z-index: 15;
+  bottom: 31px;
+  left: 0;
+  right: 0;
+  height: min(300px, 55%);
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 40px minmax(0, 1fr);
+  margin: 0;
+  border-radius: 0;
+  background: var(--problem-paper);
+  box-shadow: 0 -8px 25px #15212d25;
+}
+.problem-studio-active .problem-inspector #problem-inspector-content {
+  height: 100%;
+  min-height: 0;
+}
+.studio-close-tools {
+  margin-left: auto;
+}
+.problem-studio-active #problem-test-feedback:not(:empty) {
+  position: absolute;
+  z-index: 18;
+  bottom: 31px;
+  left: 0;
+  right: 0;
+  max-height: 55%;
+  overflow: auto;
+  background: var(--problem-paper);
+  border-top: 2px solid var(--problem-line);
+  padding: 7px;
+  box-shadow: 0 -8px 25px #15212d25;
+}
+.studio-close-feedback {
+  display: block;
+  position: sticky;
+  top: 0;
+  margin-left: auto;
+  background: var(--problem-paper);
+  padding: 6px 12px;
+  z-index: 1;
+}
+.problem-studio-active #problem-teacher-panel:not([hidden]) {
+  position: fixed;
+  z-index: 50;
+  right: 18px;
+  top: 70px;
+  bottom: 18px;
+  width: min(750px, calc(100vw - 36px));
+  overflow: auto;
+  background: var(--problem-paper);
+  box-shadow: 0 0 0 100vmax #15212d55;
+}
+.problem-studio-active #problem-teacher-panel .problem-teacher {
+  min-height: 100%;
+}
+.problem-studio-active #problem-teacher-panel [data-action="problem-teacher"] {
+  float: right;
+}
+.problem-studio-active .problem-output-panel.problem-output-expanded {
+  display: block;
+  height: auto;
+  overflow: auto;
+  padding: 16px;
+}
+.problem-studio-active .problem-output-expanded .problem-previews {
+  height: calc(100% - 60px);
+}
+.problem-studio-active .problem-output-expanded .problem-previews iframe {
+  height: 100%;
+}
+.focus-mode.problem-studio-active .workspace,
+.problem-presenting.problem-studio-active .workspace {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Existing labs: the output and reference share the same row in desktop mode. */
+@media (min-width: 901px) {
+  body.legacy-studio-active {
+    display: grid;
+    grid-template-rows: 56px minmax(0, 1fr);
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .legacy-studio-active > .topbar {
+    height: 56px;
+    padding: 8px 18px;
+  }
+  .legacy-studio-active .brand {
+    font-size: 21px;
+  }
+  .legacy-studio-active .brand-mark {
+    width: 36px;
+    height: 36px;
+  }
+  .legacy-studio-active > footer {
+    display: none;
+  }
+  .legacy-studio-active #app,
+  .legacy-studio-active .workspace,
+  .legacy-studio-active main {
+    height: 100%;
+    min-height: 0;
+  }
+  .legacy-studio-active .workspace {
+    max-width: none;
+    grid-template-columns: 190px minmax(0, 1fr);
+    padding: 8px 12px;
+    gap: 12px;
+  }
+  .legacy-studio-active .sidebar {
+    overflow: auto;
+    min-height: 0;
+  }
+  .legacy-studio-active main {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow: hidden;
+  }
+  .legacy-studio-active
+    :is(
+      .knowledge-prerequisites,
+      .theory,
+      .experiment-heading,
+      .lab-brief p,
+      .lab-brief .eyebrow
+    ) {
+    display: none;
+  }
+  .legacy-studio-active .lab-brief {
+    padding: 5px 0 12px;
+    min-height: 46px;
+  }
+  .legacy-studio-active .lab-brief h1 {
+    font-size: 20px;
+  }
+  .legacy-studio-active .task-tools {
+    padding: 0;
+  }
+  .legacy-studio-active .experiment {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    margin: 0;
+  }
+  .legacy-studio-active .lab-toolbar {
+    flex-wrap: nowrap;
+    padding: 6px 9px;
+    min-height: 45px;
+    gap: 9px;
+  }
+  .legacy-studio-active .lab-toolbar :is(.btn, .quiet) {
+    font-size: 11px;
+    min-height: 30px;
+    padding: 7px;
+  }
+  .legacy-studio-active .lab-toolbar kbd {
+    display: none;
+  }
+  .legacy-studio-active .toolbar-options {
+    font-size: 11px;
+  }
+  .legacy-studio-active #run-status {
+    display: block;
+    max-width: 35%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 10px;
+  }
+  .legacy-studio-active .workbench {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: minmax(0, 46%) minmax(0, 1fr);
+  }
+  .legacy-studio-active .editor-panel {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .legacy-studio-active #editor {
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+  }
+  .legacy-studio-active .file-toolbar {
+    min-height: 39px;
+  }
+  .legacy-studio-active .file-tabs button {
+    font-size: 11px;
+    padding: 9px;
+  }
+  .legacy-studio-active .editor-status {
+    font-size: 10px;
+  }
+  .legacy-studio-active .output-panel {
+    position: static;
+    height: 100%;
+    min-height: 0;
+  }
+  .legacy-studio-active .preview-grid {
+    height: 100%;
+    min-height: 0;
+    flex: 1;
+  }
+  .legacy-studio-active .preview-box {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .legacy-studio-active .preview-box > div[id] {
+    flex: 1;
+    min-height: 0;
+  }
+  .legacy-studio-active .preview-box iframe {
+    height: 100%;
+    min-height: 0;
+  }
+  .legacy-studio-active .preview-label {
+    height: 39px;
+    min-height: 39px;
+    padding: 7px;
+    font-size: 11px;
+  }
+  .legacy-studio-active .preview-label span {
+    display: none;
+  }
+  .legacy-studio-active .inspector {
+    display: none;
+  }
+  .legacy-studio-active .legacy-inspector-open .inspector {
+    position: absolute;
+    z-index: 15;
+    bottom: 33px;
+    left: 0;
+    right: 0;
+    height: min(260px, 55%);
+    display: flex;
+    background: var(--problem-paper);
+    box-shadow: 0 -7px 25px #15212d25;
+  }
+  .legacy-studio-active #feedback:not(:empty) {
+    position: absolute;
+    z-index: 16;
+    bottom: 33px;
+    left: 0;
+    right: 0;
+    max-height: 50%;
+    overflow: auto;
+    background: var(--problem-paper);
+  }
+  .legacy-studio-active .lab-bottom {
+    padding: 5px 10px;
+    min-height: 33px;
+  }
+  .legacy-studio-active .lab-bottom p {
+    font-size: 10px;
+  }
+  .legacy-studio-active.focus-mode .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 901px) and (max-width: 1200px) {
+  .legacy-studio-active .workspace {
+    grid-template-columns: 1fr;
+  }
+  .legacy-studio-active .sidebar {
+    display: none;
+  }
+}
+@media (min-width: 901px) {
+  .workbench .preview-grid.compare {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .workbench .preview-grid.compare .preview-box {
+    border-right: 1px solid var(--line);
+  }
+  .workbench .preview-grid.compare .preview-box iframe {
+    min-height: 0;
+  }
+}
+@media (max-width: 1200px) {
+  .problem-studio-active .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .problem-studio-active .sidebar {
+    display: none;
+  }
+  .problem-studio-active .problem-lesson-tools [data-action="problem-share"] {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  .problem-studio-active .problem-workbench {
+    grid-template-columns: minmax(0, 48%) minmax(0, 1fr);
+  }
+  .problem-studio-active .studio-resize-control {
+    display: none;
+  }
+  .problem-studio-active .problem-file-tabs > button {
+    padding: 8px;
+  }
+  .problem-studio-active .problem-previews {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .problem-studio-active #problem-workbench {
+    --preview-scale: 1 !important;
+  }
+  .problem-studio-active .studio-preview-zoom {
+    display: none;
+  }
+  body.problem-studio-active {
+    grid-template-rows: 52px minmax(0, 1fr);
+  }
+  .problem-studio-active > .topbar {
+    height: 52px;
+    padding: 6px 10px;
+    gap: 8px;
+  }
+  .problem-studio-active .brand small,
+  .problem-studio-active .activity-nav,
+  .problem-studio-active .top-tools [data-action="focus"],
+  .problem-studio-active .top-tools [data-action="help"] {
+    display: none;
+  }
+  .problem-studio-active .brand {
+    font-size: 18px;
+  }
+  .problem-studio-active .brand-mark {
+    height: 32px;
+    width: 32px;
+    font-size: 18px;
+  }
+  .problem-studio-active .top-tools {
+    margin-left: auto;
+  }
+  .problem-studio-active .top-tools > button {
+    font-size: 10px;
+    min-height: 36px;
+  }
+  .problem-studio-active .workspace {
+    padding: 5px 7px;
+    gap: 0;
+  }
+  .problem-studio-active .problem-title {
+    min-height: 43px;
+    gap: 8px;
+  }
+  .problem-studio-active .problem-title h1 {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .problem-studio-active .problem-lesson-tools > .quiet {
+    display: none;
+  }
+  .problem-studio-active .problem-lesson-tools label {
+    max-width: 120px;
+  }
+  .problem-studio-active #problem-picker {
+    font-size: 10px;
+    max-width: 120px;
+  }
+  .problem-studio-active .problem-lesson {
+    grid-template-rows: auto 38px minmax(0, 1fr);
+  }
+  .problem-studio-active .problem-modes a {
+    padding: 8px 4px;
+  }
+  .problem-studio-active .problem-modes strong {
+    font-size: 10px;
+  }
+  .problem-studio-active .problem-work-area {
+    grid-template-rows: auto auto 38px minmax(0, 1fr) 32px;
+  }
+  .problem-studio-active .problem-work-toolbar {
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 5px;
+    min-height: 40px;
+  }
+  .problem-studio-active .problem-work-toolbar :is(.btn, .quiet) {
+    font-size: 10px;
+    min-height: 32px;
+    padding: 6px;
+  }
+  .problem-studio-active .problem-work-toolbar kbd {
+    display: none;
+  }
+  .problem-studio-active .studio-extra-actions {
+    gap: 3px;
+  }
+  .problem-studio-active .studio-extra-actions [data-action="problem-stop"] {
+    display: none;
+  }
+  .problem-studio-active .problem-work-options {
+    min-height: 35px;
+    gap: 8px;
+    padding: 4px 7px;
+  }
+  .problem-studio-active .problem-work-options label {
+    font-size: 10px;
+  }
+  .problem-studio-active .problem-work-options > button {
+    font-size: 10px;
+    padding: 5px;
+  }
+  .studio-size-controls {
+    font-size: 10px;
+    gap: 1px;
+  }
+  .studio-size-controls button {
+    min-width: 29px;
+    min-height: 30px;
+  }
+  .studio-mobile-panes {
+    display: flex;
+    border-bottom: 1px solid var(--problem-line);
+    background: var(--problem-soft);
+  }
+  .studio-mobile-panes button {
+    flex: 1;
+    min-height: 38px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .studio-mobile-panes [aria-selected="true"] {
+    color: var(--select);
+    box-shadow: inset 0 -3px currentColor;
+    font-weight: 700;
+  }
+  .problem-studio-active .problem-workbench {
+    display: block;
+    height: 100%;
+    min-height: 0;
+  }
+  .problem-studio-active .problem-output-panel {
+    display: none;
+  }
+  .problem-studio-active
+    #problem-workbench[data-pane="result"]
+    .problem-editor-panel,
+  .problem-studio-active
+    #problem-workbench[data-pane="reference"]
+    .problem-editor-panel {
+    display: none;
+  }
+  .problem-studio-active
+    #problem-workbench[data-pane="result"]
+    .problem-output-panel,
+  .problem-studio-active
+    #problem-workbench[data-pane="reference"]
+    .problem-output-panel {
+    display: block;
+  }
+  .problem-studio-active
+    #problem-workbench[data-pane="result"]
+    #problem-reference-box,
+  .problem-studio-active
+    #problem-workbench[data-pane="reference"]
+    .studio-result-pane {
+    display: none;
+  }
+  .problem-studio-active .problem-previews {
+    grid-template-columns: 1fr;
+  }
+  .problem-studio-active .problem-previews > section + section {
+    border-left: 0;
+  }
+  .problem-studio-active .problem-editor-panel {
+    border-right: 0;
+  }
+  .problem-studio-active .problem-bottom-bar {
+    font-size: 10px;
+  }
+  .studio-bottom-bar #problem-save-state {
+    max-width: 35%;
+  }
+  .studio-bottom-bar #problem-run-state {
+    max-width: 30%;
+  }
+  .studio-study-drawer {
+    padding: 14px;
+  }
+  .problem-studio-active .problem-inspector-tabs button {
+    font-size: 10px;
+    padding: 9px;
+  }
+  .problem-studio-active .problem-output-expanded .problem-previews {
+    display: block;
+  }
+  .problem-studio-active .problem-output-expanded .studio-result-pane {
+    display: grid !important;
+    height: 100%;
+  }
+  .problem-studio-active .problem-output-expanded #problem-reference-box {
+    display: none !important;
+  }
+}
+body[data-theme="dark"].problem-studio-active #problem-reference-box > h3 {
+  background: #4b421f;
+  color: #f4daa1;
+}

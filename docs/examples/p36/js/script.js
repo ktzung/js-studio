@@ -22,24 +22,46 @@ refreshSummary();
 
 // STEP 3: HANDLE — kiểm tra trước, thay đúng mục, rồi tính lại phần dẫn xuất.
 function readInput() {
-  return {name: nameInput.value.trim(), sku: skuInput.value.trim(), stock: Number(stockInput.value)};
+  return {
+    name: nameInput.value.trim(),
+    sku: skuInput.value.trim(),
+    stock: Number(stockInput.value),
+  };
 }
 function readCard(card) {
-  return {name: card.dataset.name, sku: card.dataset.sku, stock: Number(card.dataset.stock)};
+  return {
+    name: card.dataset.name,
+    sku: card.dataset.sku,
+    stock: Number(card.dataset.stock),
+  };
 }
 function validate(data) {
   if (!data.name) return "Không hợp lệ: tên hàng không được để trống.";
-  if (!Number.isFinite(data.stock) || data.stock < 0) return "Không hợp lệ: stock không được âm.";
-  if (!Number.isInteger(data.stock) || !data.sku) return "Không hợp lệ: SKU bắt buộc, số tồn phải nguyên.";
-  const duplicate = Array.from(list.children).some(function(card) { return card.dataset.recordId !== editingId && card.dataset.sku.toLowerCase() === data.sku.toLowerCase(); });
+  if (!Number.isFinite(data.stock) || data.stock < 0)
+    return "Không hợp lệ: stock không được âm.";
+  if (!Number.isInteger(data.stock) || !data.sku)
+    return "Không hợp lệ: SKU bắt buộc, số tồn phải nguyên.";
+  const duplicate = Array.from(list.children).some(function (card) {
+    return (
+      card.dataset.recordId !== editingId &&
+      card.dataset.sku.toLowerCase() === data.sku.toLowerCase()
+    );
+  });
   if (duplicate) return "Không hợp lệ: SKU đã tồn tại.";
   return "";
 }
 function saveRecord() {
   const data = readInput();
   const error = validate(data);
-  if (error) { message.textContent = error; return; }
-  let card = editingId ? Array.from(list.children).find(function(node) { return node.dataset.recordId === editingId; }) : null;
+  if (error) {
+    message.textContent = error;
+    return;
+  }
+  let card = editingId
+    ? Array.from(list.children).find(function (node) {
+        return node.dataset.recordId === editingId;
+      })
+    : null;
   if (!card) {
     card = document.createElement("article");
     card.className = "record card";
@@ -72,14 +94,20 @@ function writeCard(card, data) {
   card.dataset.sku = String(data.sku);
   card.dataset.stock = String(data.stock);
   card.querySelector(".record-title").textContent = data.name;
-  card.querySelector(".record-detail").textContent = data.sku + " · Tồn: " + data.stock + (data.stock < 3 ? " · Cần nhập thêm" : " · Đủ hàng");
-
+  card.querySelector(".record-detail").textContent =
+    data.sku +
+    " · Tồn: " +
+    data.stock +
+    (data.stock < 3 ? " · Cần nhập thêm" : " · Đủ hàng");
 }
 function handleRecordAction(event) {
   const button = event.target.closest("button[data-action]");
   if (!button || !list.contains(button)) return;
   const card = button.closest(".record");
-  if (button.dataset.action === "edit") { beginEdit(card); return; }
+  if (button.dataset.action === "edit") {
+    beginEdit(card);
+    return;
+  }
   if (button.dataset.action === "delete") {
     if (editingId === card.dataset.recordId) resetEditor();
     card.remove();
@@ -87,7 +115,6 @@ function handleRecordAction(event) {
     refreshSummary();
     return;
   }
-
 }
 function beginEdit(card) {
   editingId = card.dataset.recordId;
@@ -107,8 +134,11 @@ function resetEditor() {
 }
 function refreshSummary() {
   const records = Array.from(list.children).map(readCard);
-  const units = records.reduce(function(sum, item) { return sum + item.stock; }, 0);
-  const low = records.filter(function(item) { return item.stock < 3; }).length;
+  const units = records.reduce(function (sum, item) {
+    return sum + item.stock;
+  }, 0);
+  const low = records.filter(function (item) {
+    return item.stock < 3;
+  }).length;
   summary.textContent = "Tổng tồn: " + units + " · Mã cần nhập: " + low;
 }
-

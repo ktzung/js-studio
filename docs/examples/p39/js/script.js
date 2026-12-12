@@ -21,21 +21,30 @@ refreshSummary();
 
 // STEP 3: HANDLE — kiểm tra trước, thay đúng mục, rồi tính lại phần dẫn xuất.
 function readInput() {
-  return {name: nameInput.value.trim(), amount: Number(amountInput.value)};
+  return { name: nameInput.value.trim(), amount: Number(amountInput.value) };
 }
 function readCard(card) {
-  return {name: card.dataset.name, amount: Number(card.dataset.amount)};
+  return { name: card.dataset.name, amount: Number(card.dataset.amount) };
 }
 function validate(data) {
-  if (!data.name) return "Không hợp lệ: thời điểm / nhãn lần uống không được để trống.";
-  if (!Number.isFinite(data.amount) || data.amount <= 0 || data.amount > 1000) return "Không hợp lệ: mỗi lần cần từ trên 0 đến 1000 ml.";
+  if (!data.name)
+    return "Không hợp lệ: thời điểm / nhãn lần uống không được để trống.";
+  if (!Number.isFinite(data.amount) || data.amount <= 0 || data.amount > 1000)
+    return "Không hợp lệ: mỗi lần cần từ trên 0 đến 1000 ml.";
   return "";
 }
 function saveRecord() {
   const data = readInput();
   const error = validate(data);
-  if (error) { message.textContent = error; return; }
-  let card = editingId ? Array.from(list.children).find(function(node) { return node.dataset.recordId === editingId; }) : null;
+  if (error) {
+    message.textContent = error;
+    return;
+  }
+  let card = editingId
+    ? Array.from(list.children).find(function (node) {
+        return node.dataset.recordId === editingId;
+      })
+    : null;
   if (!card) {
     card = document.createElement("article");
     card.className = "record card";
@@ -68,13 +77,15 @@ function writeCard(card, data) {
   card.dataset.amount = String(data.amount);
   card.querySelector(".record-title").textContent = data.name;
   card.querySelector(".record-detail").textContent = data.amount + " ml";
-
 }
 function handleRecordAction(event) {
   const button = event.target.closest("button[data-action]");
   if (!button || !list.contains(button)) return;
   const card = button.closest(".record");
-  if (button.dataset.action === "edit") { beginEdit(card); return; }
+  if (button.dataset.action === "edit") {
+    beginEdit(card);
+    return;
+  }
   if (button.dataset.action === "delete") {
     if (editingId === card.dataset.recordId) resetEditor();
     card.remove();
@@ -82,7 +93,6 @@ function handleRecordAction(event) {
     refreshSummary();
     return;
   }
-
 }
 function beginEdit(card) {
   editingId = card.dataset.recordId;
@@ -100,8 +110,14 @@ function resetEditor() {
 }
 function refreshSummary() {
   const records = Array.from(list.children).map(readCard);
-  const total = records.reduce(function(sum, item) { return sum + item.amount; }, 0);
+  const total = records.reduce(function (sum, item) {
+    return sum + item.amount;
+  }, 0);
   waterProgress.value = Math.min(total, 1500);
-  summary.textContent = "Đã ghi: " + total + " ml · Tiến độ: " + Math.min(100, Math.round(total / 1500 * 100)) + "%";
+  summary.textContent =
+    "Đã ghi: " +
+    total +
+    " ml · Tiến độ: " +
+    Math.min(100, Math.round((total / 1500) * 100)) +
+    "%";
 }
-
