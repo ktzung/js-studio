@@ -2,13 +2,15 @@
 
 **Problem First · DOM First · Language Later.** Trải nghiệm một ứng dụng nhỏ, xác định phần tử và sự kiện, viết hàm xử lý rồi quay lại hiểu JavaScript từ chính bài toán đó.
 
-**Web:** [JS Studio · 60 bài toán](https://ktzung.github.io/js-studio/#bai-toan) · [My Notes](https://ktzung.github.io/js-studio/#bai-toan/p13/explore) · [CSS Studio](https://ktzung.github.io/css-studio/)
+**Web:** [JS Studio · Trung tâm học](https://ktzung.github.io/js-studio/#hoc-tap) · [60 bài toán](https://ktzung.github.io/js-studio/#bai-toan) · [My Notes](https://ktzung.github.io/js-studio/#bai-toan/p13/explore) · [CSS Studio](https://ktzung.github.io/css-studio/)
 
 Học liệu tiếng Việt dành cho người đã biết HTML/CSS nhưng mới học JavaScript, sinh viên CSE122 và giảng viên dạy thực hành. Không yêu cầu tài khoản. Mã nguồn bài học là HTML, CSS và Vanilla JavaScript, tải xuống và chạy độc lập.
 
 ## Bắt đầu bằng một bài toán
 
-Lối vào mặc định là `#bai-toan`. Phương pháp dùng nhất quán trong các bài:
+Lối vào mặc định là `#hoc-tap`: chọn học nền tảng, làm bài toán, luyện sửa mã hoặc dự án. Menu **Nội dung** và đường quay danh sách hiện trên cả desktop/mobile; các đường dẫn bài cũ vẫn hoạt động. Trang HỌC có liên kết tiếp tục hoạt động gần nhất.
+
+Tuyến `#bai-toan` dùng nhất quán phương pháp:
 
 1. **SELECT:** JavaScript cần làm việc với phần tử HTML nào?
 2. **LISTEN:** Sự kiện nào yêu cầu công việc được thực hiện?
@@ -54,13 +56,15 @@ Phần KIỂM TRA cũng dùng bố cục gọn: DOM cứu hộ có mã/kết qu�
 
 ## Học liệu trước đây vẫn dùng được
 
-Các ID và đường dẫn cũ được giữ: [28 chuyên đề](https://ktzung.github.io/js-studio/#nen-tang), [36 thí nghiệm JS–DOM](https://ktzung.github.io/js-studio/#hoc), [36 challenges](https://ktzung.github.io/js-studio/#challenges), 3 dự án × 4 bước và 59 API/khái niệm tra cứu. Tuyến nền tảng có 56 ví dụ, 28 bài tự làm và 84 câu tự kiểm tra; một ví dụ ES modules nhiều tệp được ghi rõ cách chạy ngoài script sandbox.
+Các ID và đường dẫn cũ được giữ: [28 chuyên đề](https://ktzung.github.io/js-studio/#nen-tang), [36 thí nghiệm JS–DOM](https://ktzung.github.io/js-studio/#hoc), [90 bài luyện sửa mã](https://ktzung.github.io/js-studio/#challenges), 3 dự án × 4 bước và 59 API/khái niệm tra cứu. Tuyến nền tảng có 56 ví dụ, 28 bài tự làm và 84 câu tự kiểm tra; một ví dụ ES modules nhiều tệp được ghi rõ cách chạy ngoài script sandbox.
 
 [KIỂM TRA](https://ktzung.github.io/js-studio/#kiem-tra) giữ ngân hàng 240 câu có mã và ba trò chơi, mỗi lượt 30 câu/nhiệm vụ không lặp:
 
 - Chinh phục đỉnh JS: vòng 6–8–8–8, từ khóa CALLBACK, ngôi sao hy vọng.
 - Triệu phú JavaScript: 30 bậc, mốc an toàn câu 10/20, ba trợ giúp; sai một câu kết thúc sớm. Đề một chủ đề dùng đủ 30 câu nên có thể không còn câu tương đương để đổi.
-- DOM cứu hộ: 30 nhiệm vụ từ challenges cũ, chấm bằng thao tác/DOM. Gợi ý trừ 20, thử sai trừ 10, tự sửa đúng tối thiểu 40, xem lời giải nhận 0.
+- DOM cứu hộ: chọn ngẫu nhiên 30 nhiệm vụ từ 90 bài sửa mã, hoặc chọn riêng cơ bản/trung cấp/nâng cao với 30 bài mỗi mức; đề trộn cân bằng ba mức. Chấm bằng thao tác/DOM. Gợi ý trừ 20, thử sai trừ 10, tự sửa đúng tối thiểu 40, xem lời giải nhận 0.
+
+54 bài sửa mới tập trung JS–DOM: tìm đúng phần tử, thuộc tính/trạng thái, tạo–sửa–xóa nút, sự kiện, biểu mẫu, delegation và đồng bộ dữ liệu với giao diện. Thư viện `#challenges` lọc theo chủ đề và mức độ; quay lại giữ bộ lọc, Bài tiếp theo dùng cùng phạm vi. Khi rời lượt kiểm tra đang làm, hệ thống yêu cầu chọn tiếp tục hoặc kết thúc và giữ kết quả đã làm.
 
 ## Dữ liệu và ranh giới chạy mã
 
@@ -97,7 +101,8 @@ Mở `http://127.0.0.1:5190/docs/`. Không mở ứng dụng ESM chính qua `fil
 | `web/problems/`, `web/problem-studio.js`, `web/problem-state.js` | 60 bài toán, dữ liệu sư phạm, engine chế độ và nháp |
 | `web/dictionary.js`, `web/debugging.js` | Từ điển và tình huống gỡ lỗi |
 | `web/foundations/`, `web/foundations-ui.js` | Kiến thức phía sau mã, trình đọc và phòng thử |
-| `web/curriculum.js`, `web/projects.js` | Thí nghiệm/challenges và dự án cũ |
+| `web/curriculum.js`, `web/projects.js`, `web/repairs-extra.js` | Thí nghiệm, dự án và 90 bài sửa mã theo ba mức |
+| `web/navigation.js` | HỌC hub, breadcrumb và menu nội dung |
 | `src/runner.js`, `src/instrument.js`, `src/messages.js`, `src/problem-runtime.js` | Sandbox, guard, thông điệp và tracing/storage adapter |
 | `src/mock-api.js`, `src/source-export.js` | REST mô phỏng, mã độc lập và ZIP |
 | `qa/`, `docs/qa-problems.html` | Kiểm tra Node và trang chạy kiểm chứng DOM thực |

@@ -46,9 +46,48 @@ export function planQuestions(
     }
   return result;
 }
-export function planRepairs(tasks, rng = Math.random) {
-  if (tasks.length < 30) throw new Error("Cần ít nhất 30 nhiệm vụ.");
-  return shuffle(tasks, rng).slice(0, 30);
+export function planRepairs(
+  tasks,
+  rng = Math.random,
+  { level = "mixed" } = {},
+) {
+  if (!["mixed", "1", "2", "3"].includes(String(level)))
+    throw new Error("Mức độ không hợp lệ.");
+  let rest = tasks.filter(
+    (task) => level === "mixed" || task.level === Number(level),
+  );
+  if (rest.length < 30)
+    throw new Error(
+      `Bộ lọc có ${rest.length} bài; cần 30 nhiệm vụ. Hãy chọn trộn mức độ.`,
+    );
+  const quota =
+    level === "mixed" &&
+    [1, 2, 3].every((n) => rest.filter((t) => t.level === n).length >= 10)
+      ? 10
+      : 30;
+  const result = [],
+    levels = {},
+    topics = {},
+    buckets = {};
+  while (result.length < 30) {
+    const score = (task) =>
+      (levels[task.level] || 0) +
+      (topics[task.topic] || 0) +
+      4 * (buckets[task.topic + task.level] || 0);
+    const available = rest.filter((task) => (levels[task.level] || 0) < quota);
+    const min = Math.min(...available.map(score));
+    const task = shuffle(
+      available.filter((task) => score(task) === min),
+      rng,
+    )[0];
+    result.push(task);
+    levels[task.level] = (levels[task.level] || 0) + 1;
+    topics[task.topic] = (topics[task.topic] || 0) + 1;
+    buckets[task.topic + task.level] =
+      (buckets[task.topic + task.level] || 0) + 1;
+    rest = rest.filter((item) => item.id !== task.id);
+  }
+  return shuffle(result, rng);
 }
 export function olympiaPoints(
   index,

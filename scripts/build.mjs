@@ -126,6 +126,19 @@ fs.writeFileSync(
   path.join(output, "qa-exports.html"),
   '<!doctype html><html lang="vi"><meta charset="utf-8"><title>JS Studio · Kiểm chứng bản xuất</title><h1>Kiểm chứng mã nguồn độc lập</h1><p id="status">Đang chạy…</p><pre id="issues"></pre><script type="module" src="qa-exports.js"></script></html>',
 );
+await build({
+  entryPoints: [path.join(root, "qa/repairs-browser.js")],
+  bundle: true,
+  minify: true,
+  format: "esm",
+  target: "es2022",
+  outfile: path.join(output, "qa-repairs.js"),
+  legalComments: "eof",
+});
+fs.writeFileSync(
+  path.join(output, "qa-repairs.html"),
+  '<!doctype html><html lang="vi"><meta charset="utf-8"><title>QA sửa mã JS–DOM</title><h1>Kiểm chứng ngân hàng sửa mã</h1><p id="status">Đang chạy…</p><pre id="issues"></pre><script type="module" src="qa-repairs.js"></script></html>',
+);
 for (const original of PROBLEMS) {
   const lesson = await formatLesson(original);
   const folder = path.join(output, "examples", lesson.id),
@@ -155,7 +168,13 @@ fs.writeFileSync(
   path.join(output, "qa.html"),
   '<!doctype html><html lang="vi"><meta charset="utf-8"><title>JS Studio · Kiểm chứng nội dung</title><h1>Kiểm chứng tương tác</h1><p id="status">Đang chạy…</p><pre id="issues"></pre><script type="module" src="qa.js"></script></html>',
 );
-for (const name of ["qa", "qa-foundations", "qa-problems", "qa-exports"]) {
+for (const name of [
+  "qa",
+  "qa-foundations",
+  "qa-problems",
+  "qa-exports",
+  "qa-repairs",
+]) {
   const version = createHash("sha256")
     .update(fs.readFileSync(path.join(output, name + ".js")))
     .digest("hex")

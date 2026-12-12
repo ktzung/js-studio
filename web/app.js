@@ -12,6 +12,8 @@ import { TOPICS, LABS, API_CATALOG } from "./curriculum.js";
 import { PROJECTS } from "./projects.js";
 import { mergeProgress } from "./progress.js";
 import { QUESTIONS } from "./questions.js";
+import { REPAIR_TASKS } from "./repairs-extra.js";
+import { navigationBar, learningHome } from "./navigation.js";
 import { createEditor } from "../src/editor.js";
 import { launch } from "../src/runner.js";
 import {
@@ -37,13 +39,16 @@ const esc = (s) =>
   );
 const topicName = (id) => TOPICS.find((t) => t.id === id)?.name || "Tích hợp";
 const fmt = (n) => new Intl.NumberFormat("vi-VN").format(n);
-const CHALLENGES = LABS.map((l) => ({
-  ...l,
-  id: "c-" + l.id,
-  originalId: l.id,
-  title: l.title,
-  challenge: true,
-}));
+const CHALLENGES = [
+  ...LABS.map((l) => ({
+    ...l,
+    id: "c-" + l.id,
+    originalId: l.id,
+    title: l.title,
+    challenge: true,
+  })),
+  ...REPAIR_TASKS,
+];
 const TASKS = [
   ...LABS,
   ...CHALLENGES,
@@ -69,6 +74,34 @@ try {
   }
 } catch {}
 const drafts = new Map();
+let navigationIndex = Number(history.state?.jsStudioIndex) || 0;
+let restoringHistory = false;
+function recordNavigation() {
+  if (history.state?.jsStudioURL !== location.href) navigationIndex++;
+  else navigationIndex = Number(history.state.jsStudioIndex) || navigationIndex;
+  history.replaceState(
+    {
+      ...history.state,
+      jsStudioIndex: navigationIndex,
+      jsStudioURL: location.href,
+    },
+    "",
+    location.href,
+  );
+}
+let challengeFilters = { query: "", topic: "all", level: "all" };
+let resumeActivity = null;
+try {
+  const saved = JSON.parse(localStorage.getItem("js-studio-last-activity"));
+  if (
+    saved &&
+    typeof saved.hash === "string" &&
+    /^#(?:bai-toan|nen-tang|hoc|challenges|du-an)\/[a-zA-Z0-9/-]+$/.test(
+      saved.hash,
+    )
+  )
+    resumeActivity = saved;
+} catch {}
 let foundationsReader;
 let problemStudio, problemPages;
 let editor,
@@ -119,6 +152,7 @@ function cleanup() {
   checker?.stop();
   preview = reference = checker = null;
   document.body.classList.remove(
+    "learning-home-active",
     "legacy-studio-active",
     "rescue-studio-active",
     "quiz-studio-active",
@@ -144,19 +178,7 @@ function foundationSidebar(active) {
 }
 function sidebar(mode, active = "") {
   const list = mode === "challenges" ? CHALLENGES : LABS;
-  return `<aside class="sidebar"><div class="sidebar-label">Learn by Doing</div><nav class="study-nav" aria-label="Cách học"><a class="${mode === "bai-toan" ? "active" : ""}" href="#bai-toan">Bài toán thực hành <span>${PROBLEMS.length}</span></a><div class="problem-side-links">${[
-    ["tu-dien", "Từ điển"],
-    ["ban-do", "Bản đồ kiến thức"],
-    ["go-loi", "Debugging Lab"],
-    ["giao-vien", "Dành cho GV"],
-  ]
-    .map(
-      ([id, label]) =>
-        `<a class="${mode === id ? "active" : ""}" href="#${id}">${label}</a>`,
-    )
-    .join(
-      "",
-    )}</div><details class="legacy-study" ${["nen-tang", "hoc", "api", "du-an", "challenges"].includes(mode) ? "open" : ""}><summary>Tham khảo & thí nghiệm</summary><a class="${mode === "nen-tang" ? "active" : ""}" href="#nen-tang">Nền tảng JavaScript</a><a class="${mode === "hoc" ? "active" : ""}" href="#hoc">Thí nghiệm JS–DOM</a><a class="${mode === "api" ? "active" : ""}" href="#api">Tra cứu API DOM</a><a class="${mode === "du-an" ? "active" : ""}" href="#du-an">Dự án mẫu</a><a class="${mode === "challenges" ? "active" : ""}" href="#challenges">Challenges <span>${CHALLENGES.length}</span></a></details></nav>${
+  return `<aside class="sidebar"><div class="sidebar-label">Learn by Doing</div><nav class="study-nav" aria-label="Nhóm nội dung"><a href="#hoc-tap">← Trung tâm học</a><a class="active" href="#${mode === "test" ? "kiem-tra" : mode}">${{ "bai-toan": "Bài toán thực hành", "nen-tang": "Nền tảng JavaScript", hoc: "Thí nghiệm JS–DOM", challenges: "Luyện sửa mã", "du-an": "Dự án mẫu", test: "Kiểm tra", api: "Tra cứu API DOM", "tu-dien": "Từ điển", "ban-do": "Bản đồ kiến thức", "go-loi": "Debugging Lab", "giao-vien": "Dành cho GV", "hoc-tap": "Chọn cách học" }[mode] || "Học JavaScript"}</a></nav>${
     mode === "bai-toan"
       ? `<label class="sidebar-search"><span>Tìm bài trong lộ trình</span><input id="lesson-search" placeholder="Tên bài hoặc kiến thức…" type="search"></label><div class="module-list">${LEVELS.map(
           (level, i) =>
@@ -187,8 +209,18 @@ function sidebar(mode, active = "") {
 }
 function shell(mode, content, active = "") {
   cleanup();
+  const activeTitle = TASKS.find((t) => t.id === active)?.title || "";
+  if (active && mode !== "test") {
+    resumeActivity = { hash: location.hash, title: activeTitle };
+    try {
+      localStorage.setItem(
+        "js-studio-last-activity",
+        JSON.stringify(resumeActivity),
+      );
+    } catch {}
+  }
   $("#app").innerHTML =
-    `<div class="workspace">${sidebar(mode, active)}<main id="main" tabindex="-1">${content}</main></div>`;
+    `<div class="workspace">${sidebar(mode, active)}<main id="main" tabindex="-1">${navigationBar(mode, active, activeTitle, esc)}${content}</main></div>`;
   $$("[data-nav]").forEach((n) =>
     n.classList.toggle(
       "active",
@@ -428,11 +460,27 @@ async function checkCurrent() {
     }
   }
 }
+function showLearningHome() {
+  shell(
+    "hoc-tap",
+    learningHome({ repairs: CHALLENGES.length, resume: resumeActivity, esc }),
+  );
+  document.body.classList.add("learning-home-active");
+}
+function showLabsLibrary() {
+  shell(
+    "hoc",
+    `<div class="page-title"><span class="eyebrow">THÍ NGHIỆM JS–DOM</span><h1>Chọn một tương tác để khám phá.</h1><p>Chạy mã mẫu, thay đầu vào và quan sát DOM. Muốn tìm lỗi và tự sửa, mở <a href="#challenges">Luyện sửa mã</a>.</p></div><div class="task-list">${LABS.map((t) => `<a class="task-row" href="#hoc/${t.id}"><span class="task-mark">${levelText(t.level)}</span><span><strong>${esc(t.title)}</strong><small>${esc(t.summary)}</small></span><span class="row-meta">${topicName(t.topic)}</span></a>`).join("")}</div>`,
+  );
+}
 function showChallenges() {
   shell(
     "challenges",
-    `<div class="page-title"><span class="eyebrow">SỬA MÃ · THỬ TƯƠNG TÁC</span><h1>Mỗi lỗi là một điều cần hiểu.</h1><p>${CHALLENGES.length} tình huống hỏng: đối chiếu mẫu, sửa JavaScript rồi kiểm tra hành vi thật. Không giới hạn thời gian.</p></div><div class="library-filters"><label>Tìm thử thách<input id="challenge-search" type="search" placeholder="Tìm theo tên hoặc nội dung…"></label><label>Chủ đề<select id="challenge-topic"><option value="all">Tất cả chủ đề</option>${topicOptions()}</select></label><label>Mức độ<select id="challenge-level"><option value="all">Tất cả mức độ</option><option value="1">Cơ bản</option><option value="2">Trung cấp</option><option value="3">Nâng cao</option></select></label><button class="btn secondary" data-action="random-challenge">Chọn ngẫu nhiên</button></div><div id="challenge-list" class="task-list"></div>`,
+    `<div class="page-title"><span class="eyebrow">SỬA MÃ · THỬ TƯƠNG TÁC</span><h1>Mỗi lỗi là một điều cần hiểu.</h1><p>${CHALLENGES.length} tình huống hỏng: đối chiếu mẫu, sửa JavaScript rồi kiểm tra hành vi thật. Không giới hạn thời gian.</p></div><div class="library-filters"><label>Tìm thử thách<input id="challenge-search" type="search" placeholder="Tìm theo tên hoặc nội dung…"></label><label>Chủ đề<select id="challenge-topic"><option value="all">Tất cả chủ đề</option>${topicOptions()}</select></label><label>Mức độ<select id="challenge-level"><option value="all">Tất cả mức độ</option><option value="1">Cơ bản</option><option value="2">Trung cấp</option><option value="3">Nâng cao</option></select></label><button class="btn secondary" data-action="random-challenge">Chọn ngẫu nhiên</button></div><p id="challenge-count" class="muted" role="status"></p><div id="challenge-list" class="task-list"></div>`,
   );
+  $("#challenge-search").value = challengeFilters.query;
+  $("#challenge-topic").value = challengeFilters.topic;
+  $("#challenge-level").value = challengeFilters.level;
   filterChallenges();
 }
 function filteredChallenges() {
@@ -441,6 +489,11 @@ function filteredChallenges() {
       .toLocaleLowerCase("vi"),
     topic = $("#challenge-topic")?.value || "all",
     level = $("#challenge-level")?.value || "all";
+  challengeFilters = {
+    query: $("#challenge-search")?.value || "",
+    topic,
+    level,
+  };
   return CHALLENGES.filter(
     (t) =>
       (topic === "all" || t.topic === topic) &&
@@ -449,8 +502,13 @@ function filteredChallenges() {
   );
 }
 function filterChallenges() {
+  const selected = filteredChallenges().sort(
+    (a, b) => a.level - b.level || a.title.localeCompare(b.title, "vi"),
+  );
+  $("#challenge-count").textContent =
+    `${selected.length}/${CHALLENGES.length} bài · Cơ bản ${CHALLENGES.filter((t) => t.level === 1).length} · Trung cấp ${CHALLENGES.filter((t) => t.level === 2).length} · Nâng cao ${CHALLENGES.filter((t) => t.level === 3).length}`;
   $("#challenge-list").innerHTML =
-    filteredChallenges()
+    selected
       .map(
         (t) =>
           `<a class="task-row" href="#challenges/${t.id}"><span class="task-mark">${progress.done.includes(t.id) ? "✓" : "{ }"}</span><span><strong>${esc(t.title)}</strong><small>${esc(t.summary)}</small></span><span class="row-meta">${esc(topicName(t.topic))}<small>${levelText(t.level)}</small></span></a>`,
@@ -499,7 +557,7 @@ function showTestHome() {
 }
 function setupGame(mode) {
   modal(
-    `<span class="eyebrow">LUYỆN TẬP · KHÔNG GỬI DỮ LIỆU</span><h2>${{ olympia: "Chinh phục đỉnh JS", millionaire: "Triệu phú JavaScript", rescue: "DOM cứu hộ" }[mode]}</h2><p>${mode === "rescue" ? "30 bài sửa mã chọn không lặp từ toàn bộ chủ đề. Tự sửa đúng +100; mỗi lần kiểm tra sai −10, gợi ý −20, tối thiểu 40. Xem lời giải nhận 0." : "30 câu chia đều ba mức độ: 10 cơ bản, 10 trung cấp, 10 nâng cao. Câu hỏi và đáp án được chọn lại mỗi lượt."}</p>${mode === "rescue" ? "" : `<div class="form-stack"><label>Phạm vi<select id="game-topic"><option value="all">Tổng hợp 8 chủ đề</option>${topicOptions()}</select></label><label><input id="game-code" type="checkbox"> Chỉ câu có mã (chọn Tổng hợp nếu không đủ câu)</label><label><input id="game-untimed" type="checkbox"> Không giới hạn thời gian</label></div>`}<p class="muted">${mode === "olympia" ? "Khởi động 6 câu (+10), chướng ngại 8 câu (+20), tăng tốc 8 câu (+10 và thưởng tốc độ), về đích 8 câu (+30). Ngôi sao một lần: đúng +60, sai −30." : mode === "millionaire" ? "60 giây mỗi câu; đạt câu 10 giữ 1.000, đạt câu 20 giữ 10.000. Dừng tự nguyện giữ điểm hiện tại. Điểm trò chơi không phải tiền thưởng." : "Các bài được chạy trong DOM mới. Kiểm tra hành vi không làm mất thao tác trên khung đang xem."}</p><p id="setup-error" role="alert"></p><button class="btn" data-action="start-game" data-mode="${mode}">Bắt đầu lượt 30 câu</button>`,
+    `<span class="eyebrow">LUYỆN TẬP · KHÔNG GỬI DỮ LIỆU</span><h2>${{ olympia: "Chinh phục đỉnh JS", millionaire: "Triệu phú JavaScript", rescue: "DOM cứu hộ" }[mode]}</h2><p>${mode === "rescue" ? "30 bài sửa mã chọn không lặp từ toàn bộ chủ đề. Tự sửa đúng +100; mỗi lần kiểm tra sai −10, gợi ý −20, tối thiểu 40. Xem lời giải nhận 0." : "30 câu chia đều ba mức độ: 10 cơ bản, 10 trung cấp, 10 nâng cao. Câu hỏi và đáp án được chọn lại mỗi lượt."}</p>${mode === "rescue" ? `<div class="form-stack"><label>Mức độ sửa mã<select id="game-repair-level"><option value="mixed">Trộn ba mức độ</option><option value="1">Cơ bản · 30 bài</option><option value="2">Trung cấp · 30 bài</option><option value="3">Nâng cao · 30 bài</option></select></label><p>Muốn chọn từng chủ đề? Mở <a href="#challenges" data-action="close-setup-link">Luyện sửa mã</a>.</p></div>` : `<div class="form-stack"><label>Phạm vi<select id="game-topic"><option value="all">Tổng hợp 8 chủ đề</option>${topicOptions()}</select></label><label><input id="game-code" type="checkbox"> Chỉ câu có mã (chọn Tổng hợp nếu không đủ câu)</label><label><input id="game-untimed" type="checkbox"> Không giới hạn thời gian</label></div>`}<p class="muted">${mode === "olympia" ? "Khởi động 6 câu (+10), chướng ngại 8 câu (+20), tăng tốc 8 câu (+10 và thưởng tốc độ), về đích 8 câu (+30). Ngôi sao một lần: đúng +60, sai −30." : mode === "millionaire" ? "60 giây mỗi câu; đạt câu 10 giữ 1.000, đạt câu 20 giữ 10.000. Dừng tự nguyện giữ điểm hiện tại. Điểm trò chơi không phải tiền thưởng." : "Các bài được chạy trong DOM mới. Kiểm tra hành vi không làm mất thao tác trên khung đang xem."}</p><p id="setup-error" role="alert"></p><button class="btn" data-action="start-game" data-mode="${mode}">Bắt đầu lượt 30 câu</button>`,
   );
 }
 function startGame(mode) {
@@ -507,7 +565,9 @@ function startGame(mode) {
     const focus = $("#game-topic")?.value || "all",
       pool =
         mode === "rescue"
-          ? planRepairs(CHALLENGES)
+          ? planRepairs(CHALLENGES, Math.random, {
+              level: $("#game-repair-level")?.value || "mixed",
+            })
           : planQuestions(QUESTIONS, {
               focus,
               codeOnly: $("#game-code")?.checked,
@@ -531,7 +591,7 @@ function startGame(mode) {
       revealedSolution: false,
     };
     $("#modal").close();
-    history.replaceState(null, "", "#kiem-tra");
+    history.replaceState({ ...history.state }, "", "#kiem-tra");
     renderGame();
   } catch (e) {
     $("#setup-error").textContent = e.message;
@@ -752,18 +812,44 @@ function download(name, value) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
-function route() {
+function route(event) {
+  if (restoringHistory) {
+    restoringHistory = false;
+    return;
+  }
   if (location.hash === "#main") {
     $("#main")?.focus();
     return;
   }
   window.scrollTo({ top: 0 });
   if (game) {
-    toast("Lượt chơi đã kết thúc trước khi chuyển trang.");
-    game = null;
+    const target = location.hash;
+    const destinationIndex =
+      history.state?.jsStudioURL === location.href
+        ? Number(history.state.jsStudioIndex)
+        : NaN;
+    const delta = destinationIndex - navigationIndex;
+    if (Number.isFinite(delta) && delta !== 0) {
+      restoringHistory = true;
+      history.go(-delta);
+      confirmGameNavigation(target, delta);
+    } else if (event?.oldURL) {
+      restoringHistory = true;
+      history.back();
+      confirmGameNavigation(target);
+    } else {
+      history.replaceState({ ...history.state }, "", "#kiem-tra");
+      confirmGameNavigation(target);
+    }
+    return;
   }
+  recordNavigation();
   const [mode = "", id, step] = location.hash.slice(1).split("/");
-  if (!mode || mode === "bai-toan") {
+  if (!mode || mode === "hoc-tap") {
+    showLearningHome();
+    return;
+  }
+  if (mode === "bai-toan") {
     id ? problemStudio.open(id, step) : problemStudio.list();
     return;
   }
@@ -814,15 +900,34 @@ function route() {
     showChallenges();
     return;
   }
-  const task = LABS.find((t) => t.id === id) || LABS[0];
-  openTask(task, "hoc");
+  if (mode === "hoc") {
+    const task = LABS.find((t) => t.id === id);
+    if (task) openTask(task, "hoc");
+    else showLabsLibrary();
+    return;
+  }
+  showLearningHome();
+  toast("Đường dẫn chưa có nội dung. Hãy chọn lại từ Trung tâm học.");
 }
 function nextLab() {
   if (game?.mode === "rescue") {
     nextQuestion();
     return;
   }
-  const list = currentChallenge ? CHALLENGES : LABS,
+  const list = currentChallenge
+      ? CHALLENGES.filter(
+          (t) =>
+            (challengeFilters.topic === "all" ||
+              t.topic === challengeFilters.topic) &&
+            (challengeFilters.level === "all" ||
+              t.level === Number(challengeFilters.level)) &&
+            (t.title + " " + t.summary)
+              .toLocaleLowerCase("vi")
+              .includes(challengeFilters.query.trim().toLocaleLowerCase("vi")),
+        ).sort(
+          (a, b) => a.level - b.level || a.title.localeCompare(b.title, "vi"),
+        )
+      : LABS,
     index = list.findIndex((l) => l.id === currentTask.id);
   if (index >= 0) {
     location.hash =
@@ -839,6 +944,34 @@ function nextLab() {
       i < 3 ? "#du-an/" + p.id + "/" + p.steps[i + 1].id : "#du-an";
   }
 }
+function confirmGameNavigation(target, historyDelta = null) {
+  modal(
+    `<h2>Rời lượt đang làm?</h2><p>Kết thúc lượt hiện tại và giữ kết quả những câu đã trả lời trước khi chuyển trang.</p><button class="btn" data-action="navigate-game" data-target="${esc(target)}" ${historyDelta !== null ? `data-history-delta="${historyDelta}"` : ""}>Kết thúc và chuyển trang</button><button class="btn secondary" data-action="close">Tiếp tục làm bài</button>`,
+  );
+}
+document.addEventListener(
+  "click",
+  (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (
+      !game ||
+      !a ||
+      e.button !== 0 ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.shiftKey ||
+      e.altKey ||
+      a.target === "_blank" ||
+      a.hash === "#main" ||
+      a.closest("#modal")
+    )
+      return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    confirmGameNavigation(a.hash);
+  },
+  true,
+);
 document.addEventListener("click", async (e) => {
   const link = e.target.closest('a[href^="#"]');
   if (link && link.getAttribute("href") === location.hash) {
@@ -865,7 +998,20 @@ document.addEventListener("click", async (e) => {
     b.textContent = theme === "dark" ? "Giao diện sáng" : "Giao diện tối";
     return;
   }
-  if (a === "close") $("#modal").close();
+  if (a === "close-setup-link") {
+    $("#modal").close();
+    location.hash = "#challenges";
+  } else if (a === "navigate-game") {
+    const target = b.dataset.target;
+    $("#modal").close();
+    finishGame();
+    if (b.hasAttribute("data-history-delta")) {
+      history.go(Number(b.dataset.historyDelta));
+      return;
+    }
+    if (location.hash === target) route();
+    else location.hash = target;
+  } else if (a === "close") $("#modal").close();
   else if (a === "focus") {
     document.body.classList.toggle("focus-mode");
     b.textContent = document.body.classList.contains("focus-mode")
@@ -1101,6 +1247,10 @@ $("[data-action=theme]").textContent =
   document.body.dataset.theme === "dark" ? "Giao diện sáng" : "Giao diện tối";
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
+    $$(".workflow-menu[open]").forEach((menu) => {
+      menu.open = false;
+      menu.querySelector("summary").focus();
+    });
     if ($(".legacy-inspector-open")) {
       $('[data-action="lab-tools"]')?.click();
       $('[data-action="lab-tools"]')?.focus();

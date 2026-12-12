@@ -1,4 +1,175 @@
 /* A bounded work area keeps the source, live result and independent sample visible. */
+.workflow-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  flex: 0 0 36px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  z-index: 40;
+}
+.workflow-back {
+  white-space: nowrap;
+  text-decoration: none;
+  font-weight: 600;
+}
+.workflow-location {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.workflow-menu {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.workflow-menu summary {
+  list-style: none;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--problem-paper, white);
+}
+.workflow-menu > div {
+  position: absolute;
+  right: 0;
+  top: 38px;
+  width: min(360px, calc(100vw - 24px));
+  max-height: 65dvh;
+  overflow: auto;
+  padding: 10px;
+  background: var(--problem-paper, white);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 12px 30px #14243425;
+}
+.workflow-menu strong {
+  display: block;
+  padding: 8px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.workflow-menu a {
+  display: block;
+  padding: 8px 10px;
+  text-decoration: none;
+  border-radius: 5px;
+}
+.workflow-menu a:hover,
+.workflow-menu a[aria-current="page"] {
+  background: var(--problem-soft, #eef3f8);
+}
+.problem-studio-active main,
+.quiz-studio-active main {
+  display: flex;
+  flex-direction: column;
+}
+.problem-studio-active .problem-lesson,
+.quiz-studio-active .quiz {
+  flex: 1;
+  min-height: 0;
+  height: auto !important;
+}
+.learning-home-active .workspace {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1200px;
+}
+.learning-home-active .sidebar {
+  display: none;
+}
+.learning-home {
+  padding: 18px 0 35px;
+}
+.learning-home > p {
+  max-width: 800px;
+  margin: 12px 0 24px;
+  color: var(--muted);
+}
+.learning-paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.learning-path {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 25px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--problem-paper, white);
+  text-decoration: none;
+  color: var(--ink);
+}
+.learning-path:hover {
+  border-color: #ac7b1b;
+}
+.learning-path small {
+  color: var(--muted);
+  font: 12px var(--mono);
+}
+.learning-path h2 {
+  font-size: 23px;
+}
+.learning-path p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.learning-path strong {
+  margin-top: auto;
+  font-size: 14px;
+  color: var(--blue);
+}
+.learning-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 22px 0;
+  font-size: 14px;
+}
+.resume-learning {
+  display: block;
+  padding: 12px 16px;
+  margin: 0 0 20px;
+  background: var(--problem-soft, #eef3f8);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+#challenge-count {
+  padding-bottom: 12px;
+}
+@media (max-width: 1100px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sidebar {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .workflow-nav {
+    font-size: 11px;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+  .workflow-location {
+    display: none;
+  }
+  .workflow-back {
+    max-width: calc(100% - 105px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .learning-paths {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .learning-path {
+    padding: 20px;
+  }
+}
 .studio-mobile-panes {
   display: none;
 }

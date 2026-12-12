@@ -1,6 +1,6 @@
 # Dùng JS Studio trong lớp học
 
-Mở [lộ trình bài toán](https://ktzung.github.io/js-studio/#bai-toan). Người học chỉ cần HTML/CSS ban đầu; không phải học hết lý thuyết ngôn ngữ mới được thao tác DOM. Hướng dẫn này dành cho giảng viên thiết kế tiết học thực hành, không phải quy trình quản trị tài khoản.
+Mở [Trung tâm học](https://ktzung.github.io/js-studio/#hoc-tap) để chọn nền tảng, bài toán, luyện sửa mã hoặc dự án. Có thể vào thẳng [lộ trình bài toán](https://ktzung.github.io/js-studio/#bai-toan). Người học chỉ cần HTML/CSS ban đầu; không phải học hết lý thuyết ngôn ngữ mới được thao tác DOM. Hướng dẫn này dành cho giảng viên thiết kế tiết học thực hành, không phải quy trình quản trị tài khoản.
 
 ## Chuẩn bị buổi học
 
@@ -8,6 +8,12 @@ Mở [lộ trình bài toán](https://ktzung.github.io/js-studio/#bai-toan). Ng�
 - Cho sinh viên mở liên kết trực tiếp đến đúng bài/chế độ. `#bai-toan/p13/practice` mở starter; `#bai-toan/p13/challenge` mở yêu cầu tự làm.
 - Khi mạng lớp không ổn định, tải ZIP nguồn và starter từ công cụ giảng viên. Bài DOM thuần mở `index.html` sau giải nén; bài LocalStorage nên chạy bằng VS Code Live Server để có origin HTTP ổn định.
 - Chỉ dùng dữ liệu giả. Teacher Mode công khai không chứa danh sách sinh viên, kho bài nộp riêng hoặc cơ chế đăng nhập/phân quyền.
+
+## Tổ chức tiết luyện sửa mã
+
+Thư viện Luyện sửa mã có 90 bài, chia đều 30 cơ bản, 30 trung cấp, 30 nâng cao. Chọn chủ đề và mức độ trước khi mở bài; đường quay Danh sách giữ bộ lọc và nút Bài tiếp theo theo cùng phạm vi. Bắt đầu từ chọn đúng nút/nội dung/thuộc tính, chuyển sang biểu mẫu/sự kiện/nút động, rồi kiểm tra tính nhất quán khi thao tác lặp và các trạng thái biên.
+
+Với DOM cứu hộ, chọn trộn ba mức hoặc một mức riêng cho lượt 30 nhiệm vụ. Cho người học thử cùng thao tác ở mẫu và kết quả, giải thích nguyên nhân rồi sửa mã. Nên thử cả phần tử hoặc dữ liệu không được thay đổi; đạt bộ chấm không thay thế việc giải thích. Khi cần đổi nội dung trong một lượt đang làm, dùng menu và chọn kết thúc lượt hoặc tiếp tục rõ ràng.
 
 ## Chu trình Problem First
 
