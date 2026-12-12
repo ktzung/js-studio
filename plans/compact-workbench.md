@@ -1,6 +1,6 @@
 # Bàn làm việc JS Studio trên cùng màn hình
 
-Trạng thái: triển khai và kiểm chứng cục bộ hoàn tất; đang xuất bản GitHub Pages.
+Trạng thái: hoàn tất; GitHub Pages đã triển khai và được xác minh công khai.
 
 ## Khảo sát và tiêu chí
 
@@ -20,6 +20,8 @@ Thí nghiệm DOM cũ và Challenges được hưởng preview so sánh nằm c�
 - [x] Kiểm tra1366×768,1280×720,1024×768,390×844; desktop cùng nhìn thấy mã/kếtquả/mẫu; mobile chuyển tab, khôngtrànngang.
 - [x] Kiểm tra chỉnh mã/chạy/so sánh, định dạng JS/HTML/CSS, đổi tab, drawer, autosave vàsourceZIP.
 - [x] Node/regression hành vi cần thiết, review và tài liệu.
-- [ ] Cập nhật và xác minh GitHub Pages.
+- [x] Cập nhật và xác minh GitHub Pages.
+
+Bản giao diện `2d478fa` đã built thành công qua Actions run `48940318186`. Trang công khai, sáu tài nguyên có phiên bản, nguồn JS và hai ZIP của p13 khớp bản dựng. Đo lại trên Pages ở 1366×768 xác nhận cả ba vùng trong viewport, document không tràn; ở 390×844 chuyển tab trong cùng vùng làm việc.
 
 Review tập trung stale async/editor disposal, keyboard, min-height0, aria/visiblepane, mã nháp không bị format tự động, output/mẫu không bị nhập chung sandbox. Không đổi bộ chấm hoặc nội dung bài để sửa layout.

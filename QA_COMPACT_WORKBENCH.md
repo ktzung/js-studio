@@ -28,3 +28,7 @@ Ngày 12/12/2026. Phạm vi: bàn làm việc Practice/Challenge, định dạng
 ## Giới hạn
 
 Đây là kiểm thử desktop Chrome với các kích thước viewport, chưa thay thế kiểm tra trên thiết bị di động thật. Mã dài và ứng dụng mẫu dài vẫn cuộn trong vùng riêng. Thu/phóng preview thay đổi kích thước hiển thị; không thay thế bộ giả lập thiết bị. Bộ chấm và dữ liệu tiến độ giữ hợp đồng hiện có, không được suy ra là hệ thống thu bài có phân quyền.
+
+## Xác minh bản công khai
+
+GitHub Pages built commit `2d478faa9b6cccaa5d56a7fd5599b7d424cfe98d`, [Actions run 48940318186](https://github.com/ktzung/js-studio/actions/runs/48940318186) completed/success. Trang HTML, app, formatter, bốn stylesheet và JS/source ZIP/starter ZIP của p13 trả thành công, khớp byte với bản cục bộ. Mở [Practice My Notes](https://ktzung.github.io/js-studio/?v=compact-studio#bai-toan/p13/practice) trên origin công khai xác nhận mã đã xuống dòng; ba vùng đều trong viewport 1366×768, document 1366×768. Viewport 390×844 dùng tab, document 390×844.
